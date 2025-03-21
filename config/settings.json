@@ -1,0 +1,34 @@
+{
+    "projects": {
+        "ProjetLibreMain": {
+            "additionalDependencies": [],
+            "additionalIncludeDirectories": [],
+            "additionalLibraryDirectories": [],
+            "dependencies": [],
+            "dependents": [],
+            "guid": "08D76A48-4A8C-2328-578E-406271C06044",
+            "lib": false,
+            "pch": true,
+            "preprocessorDefinitions": [],
+            "vcpkg": true,
+            "window": false
+        },
+        "SfmlMotor": {
+            "additionalDependencies": [],
+            "additionalIncludeDirectories": [],
+            "additionalLibraryDirectories": [],
+            "dependencies": [],
+            "dependents": [],
+            "guid": "485F37C7-59F3-78B7-4946-5AFB3DE22688",
+            "lib": true,
+            "pch": true,
+            "preprocessorDefinitions": [],
+            "vcpkg": true,
+            "window": false
+        }
+    },
+    "solution_guid": "477812C6-7F6F-66E7-1C97-19ED5EAA5264",
+    "solution_name": "ProjetLibre",
+    "startup_project": "ProjetLibreMain",
+    "version": "1.17.4"
+}
