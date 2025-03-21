@@ -1,10 +1,10 @@
 {
     "projects": {
         "ProjetLibreMain": {
-            "additionalDependencies": [],
-            "additionalIncludeDirectories": [],
-            "additionalLibraryDirectories": [],
-            "dependencies": [],
+            "additionalDependencies": ["SfmlMotor.lib"],
+            "additionalIncludeDirectories": ["../SfmlMotor/include"],
+            "additionalLibraryDirectories": ["../SfmlMotor/lib"],
+            "dependencies": ["SfmlMotor"],
             "dependents": [],
             "guid": "08D76A48-4A8C-2328-578E-406271C06044",
             "lib": false,

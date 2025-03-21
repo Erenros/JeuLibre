@@ -1,2 +1,1 @@
-#include "pch.h"
-#include "ScriptInterface.h"
+#pragma once
