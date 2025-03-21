@@ -1,52 +1,19 @@
 #include "pch.h"
 #include "RenderSystem.h"
-#include <iostream>
 
-RenderSystem::RenderSystem()
-    : m_graphicsEngine(nullptr)
-{
-}
+void RenderSystem::createWindow(int width, int height, const std::string& title) {
+    sf::RenderWindow window(sf::VideoMode(width, height), title); // CrÃ©er la fenÃªtre
 
-void RenderSystem::Init(GraphicsEngine* graphics)
-{
-    m_graphicsEngine = graphics;
-}
-
-void RenderSystem::start()
-{
-    std::cout << "Render system starting..." << std::endl;
-}
-
-void RenderSystem::addEntity(Entity* entity)
-{
-    if (entity &&
-        ecsManager->getComponent<ComponentRenderer>(entity) &&
-        ecsManager->getComponent<ComponentTransform>(entity))
-    {
-        System::addEntity(entity);
-    }
-}
-
-void RenderSystem::update()
-{
-    for (Entity* entity : entities)
-    {
-        RenderEntity(entity);
-    }
-}
-
-void RenderSystem::RenderEntity(Entity* entity)
-{
-    auto transform = ecsManager->getComponent<ComponentTransform>(entity);
-    auto renderer = ecsManager->getComponent<ComponentRenderer>(entity);
-
-    if (transform && renderer && renderer->IsVisible())
-    {
-        Model* model = renderer->getModel();
-        if (model)
-        {
-            // Mettre � jour la matrice de transformation du mod�le
-            model->transform.matrix = transform->GetWorldMatrix();
+    while (window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window.close(); // Fermer la fenÃªtre
         }
+
+        window.clear(); // Effacer la fenÃªtre
+        // ... dessiner ici ...
+        window.display(); // Afficher le contenu
     }
 }
+

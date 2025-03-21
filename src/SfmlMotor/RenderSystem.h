@@ -1,21 +1,9 @@
 #pragma once
-#include "System.h"
-#include "ComponentTransform.h"
-#include "ComponentRenderer.h"
-#include "GraphicsEngine.h"
+#include <SFML/Graphics.hpp>
 
-// RenderSystem.h
-class RenderSystem : public System {
-private:
-    GraphicsEngine* m_graphicsEngine;
-
+class RenderSystem
+{
 public:
-    RenderSystem();
-    void Init(GraphicsEngine* graphics);
-    void start() override;
-    void update() override;
-    void addEntity(Entity* entity) override;
-
-private:
-    void RenderEntity(Entity* entity);
+    void createWindow(int width, int height, const std::string& title);
 };
+
