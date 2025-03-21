@@ -1,15 +1,16 @@
 {
     "projects": {
         "ProjetLibreMain": {
+
             "additionalDependencies": [
                 "sfml-graphics-s-d.lib",
                 "sfml-window-s-d.lib",
                 "sfml-system-s-d.lib",
                 "sfml-audio-s-d.lib",
-		"opengl32.lib",
-		"freetype.lib",
-		"winmm.lib",
-		"gdi32.lib"],
+		            "opengl32.lib",
+		            "freetype.lib",
+		            "winmm.lib",
+		            "gdi32.lib"],
             "additionalIncludeDirectories": [
                 "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\include" ],
             "additionalLibraryDirectories": [
@@ -31,10 +32,10 @@
                 "sfml-window-s-d.lib",
                 "sfml-system-s-d.lib",
                 "sfml-audio-s-d.lib",
-		"opengl32.lib",
-		"freetype.lib",
-		"winmm.lib",
-		"gdi32.lib"],
+		            "opengl32.lib",
+		            "freetype.lib",
+		            "winmm.lib",
+		            "gdi32.lib"],
             "additionalIncludeDirectories": [
                 "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\include" ],
             "additionalLibraryDirectories": [
