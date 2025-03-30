@@ -1,4 +1,5 @@
 #pragma once
+<<<<<<< Updated upstream
 #include "System.h"
 #include "ComponentTransform.h"
 #include "ComponentRenderer.h"
@@ -19,3 +20,20 @@ public:
 private:
     void RenderEntity(Entity* entity);
 };
+=======
+#include <SFML/Graphics.hpp>
+#include <string>
+
+class RenderSystem {
+private:
+    sf::RenderWindow window;
+public:
+    void createWindow(int width, int height, const std::string& title) {
+        window.create(sf::VideoMode(width, height), title);
+    }
+
+    sf::RenderWindow& getWindow() {
+        return window;
+    }
+};
+>>>>>>> Stashed changes
