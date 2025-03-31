@@ -1,49 +1,28 @@
 {
     "projects": {
         "ProjetLibreMain": {
-<<<<<<< Updated upstream
-            "additionalDependencies": ["SfmlMotor.lib"],
-            "additionalIncludeDirectories": ["../SfmlMotor/include"],
-            "additionalLibraryDirectories": ["../SfmlMotor/lib"],
-            "dependencies": ["SfmlMotor"],
-=======
+
             "additionalDependencies": [
                 "sfml-graphics-s-d.lib",
                 "sfml-window-s-d.lib",
                 "sfml-system-s-d.lib",
                 "sfml-audio-s-d.lib",
-                "opengl32.lib",
-                "freetype.lib",
-                "winmm.lib",
-                "gdi32.lib"
-            ],
+		            "opengl32.lib",
+		            "freetype.lib",
+		            "winmm.lib",
+		            "gdi32.lib"],
             "additionalIncludeDirectories": [
-                "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\include"
-            ],
+                "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\include" ],
             "additionalLibraryDirectories": [
-                "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\lib"
-            ],
+                "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\lib" ],
             "dependencies": [
                 "SfmlMotor"
             ],
->>>>>>> Stashed changes
             "dependents": [],
-            "guid": "08D76A48-4A8C-2328-578E-406271C06044",
+            "guid": "3F506CE4-7092-07B8-4569-05D90F2F2DB1",
             "lib": false,
             "pch": true,
-<<<<<<< Updated upstream
-            "preprocessorDefinitions": [],
-            "vcpkg": true,
-            "window": false
-        },
-        "SfmlMotor": {
-            "additionalDependencies": [],
-            "additionalIncludeDirectories": [],
-            "additionalLibraryDirectories": [],
-=======
-            "preprocessorDefinitions": [
-                "SFML_STATIC"
-            ],
+            "preprocessorDefinitions": ["SFML_STATIC"],
             "vcpkg": false,
             "window": false
         },
@@ -53,42 +32,28 @@
                 "sfml-window-s-d.lib",
                 "sfml-system-s-d.lib",
                 "sfml-audio-s-d.lib",
-                "opengl32.lib",
-                "freetype.lib",
-                "winmm.lib",
-                "gdi32.lib"
-            ],
+		            "opengl32.lib",
+		            "freetype.lib",
+		            "winmm.lib",
+		            "gdi32.lib"],
             "additionalIncludeDirectories": [
-                "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\include"
-            ],
+                "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\include" ],
             "additionalLibraryDirectories": [
-                "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\lib"
-            ],
->>>>>>> Stashed changes
+                "$(SolutionDir)\\..\\lib\\SFML-3.0.0\\lib" ],
             "dependencies": [],
-            "dependents": [],
-            "guid": "485F37C7-59F3-78B7-4946-5AFB3DE22688",
+            "dependents": [
+                "ProjetLibreMain"
+            ],
+            "guid": "10053725-6481-5C67-7C32-30061DE02F85",
             "lib": true,
             "pch": true,
-<<<<<<< Updated upstream
-            "preprocessorDefinitions": [],
-            "vcpkg": true,
-=======
-            "preprocessorDefinitions": [
-                "SFML_STATIC"
-            ],
+            "preprocessorDefinitions": ["SFML_STATIC"],
             "vcpkg": false,
->>>>>>> Stashed changes
             "window": false
         }
     },
-    "solution_guid": "477812C6-7F6F-66E7-1C97-19ED5EAA5264",
+    "solution_guid": "3D9748C9-2403-7614-0616-6F1C25DA355F",
     "solution_name": "ProjetLibre",
-<<<<<<< Updated upstream
-    "startup_project": "ProjetLibreMain",
-    "version": "1.17.4"
-=======
     "startup_project": "SfmlMotor",
-    "version": "1.17.3"
->>>>>>> Stashed changes
+    "version": "1.17.4"
 }

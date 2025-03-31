@@ -2,7 +2,7 @@
 #include "SystemInterface.h"
 #include "ECS_Manager.h"
 #include "CameraComponent.h"
-#include "SpriteComponent.h"
+#include "Transform.h"
 #include <SFML/Graphics.hpp>
 
 class CameraSystem : public ISystem {
@@ -12,7 +12,8 @@ private:
 
 public:
     CameraSystem(ECS_Manager* manager, sf::RenderWindow* win)
-        : ecsManager(manager), window(win) {}
+        : ecsManager(manager), window(win) {
+    }
 
     virtual ~CameraSystem() = default;
 
@@ -21,12 +22,9 @@ public:
         for (Entity* entity : entities) {
             CameraComponent* camComp = ecsManager->getComponent<CameraComponent>(entity);
             if (camComp && camComp->getTarget()) {
-                SpriteComponent* targetSprite = ecsManager->getComponent<SpriteComponent>(camComp->getTarget());
-                if (targetSprite) {
-                    sf::Vector2f targetPos = targetSprite->getSprite().getPosition();
-                    camComp->getView().setCenter(targetPos + camComp->getOffset());
-                    window->setView(camComp->getView());
-                }
+                sf::Vector2f targetPos = camComp->getTarget()->position;
+                camComp->getView().setCenter(targetPos + camComp->getOffset());
+                window->setView(camComp->getView());
             }
         }
     }

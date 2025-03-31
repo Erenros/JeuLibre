@@ -1,31 +1,43 @@
 #pragma once
 #include "Component.h"
 #include <SFML/Graphics.hpp>
+#include <string>
 
 class ColliderComponent : public Component {
 private:
     sf::FloatRect boundingBox;
 
 public:
-    ColliderComponent(float x, float y, float width, float height)
-        : boundingBox(x, y, width, height) {}
+    inline ColliderComponent(float x, float y, float width, float height)
+        : boundingBox({ x, y }, { width, height }) {
+    }
 
-    virtual ~ColliderComponent() = default;
+    inline virtual ~ColliderComponent() = default;
 
-    virtual std::string GetComponentName() const override {
+    inline virtual std::string GetComponentName() const override {
         return "ColliderComponent";
     }
 
-    void setPosition(float x, float y) {
-        boundingBox.left = x;
-        boundingBox.top = y;
+    inline void setPosition(float x, float y) {
+        boundingBox.position = { x, y };
     }
 
-    const sf::FloatRect& getBoundingBox() const {
+    inline const sf::FloatRect& getBoundingBox() const {
         return boundingBox;
     }
 
-    bool isCollidingWith(const ColliderComponent& other) const {
-        return boundingBox.intersects(other.getBoundingBox());
+    inline bool isCollidingWith(const ColliderComponent& other) const {
+        const sf::FloatRect& a = boundingBox;
+        const sf::FloatRect& b = other.getBoundingBox();
+
+        float ax2 = a.position.x + a.size.x;
+        float ay2 = a.position.y + a.size.y;
+        float bx2 = b.position.x + b.size.x;
+        float by2 = b.position.y + b.size.y;
+
+        return (a.position.x < bx2 &&
+            ax2 > b.position.x &&
+            a.position.y < by2 &&
+            ay2 > b.position.y);
     }
 };
