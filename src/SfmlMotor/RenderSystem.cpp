@@ -1,14 +1,22 @@
 #include "pch.h"
 #include "RenderSystem.h"
 
-void RenderSystem::createWindow(int width, int height, const std::string& title) {
-    sf::RenderWindow window(sf::VideoMode(width, height), title); // CrÃ©er la fenÃªtre
+void RenderSystem::createWindow(/*int width, int height, const std::string& title*/) 
+{
 
-    while (window.isOpen()) {
-        sf::Event event;
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed)
-                window.close(); // Fermer la fenÃªtre
+    //sf::RenderWindow window(sf::VideoMode({ width, height }), title); // CrÃ©er la fenÃªtre
+    // create the window
+    sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "My window");
+
+    // run the program as long as the window is open
+    while (window.isOpen())
+    {
+        // check all the window's events that were triggered since the last iteration of the loop
+        while (const std::optional event = window.pollEvent())
+        {
+            // "close requested" event: we close the window
+            if (event->is<sf::Event::Closed>())
+                window.close();
         }
 
         window.clear(); // Effacer la fenÃªtre

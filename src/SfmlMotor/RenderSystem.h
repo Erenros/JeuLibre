@@ -4,6 +4,6 @@
 class RenderSystem
 {
 public:
-    void createWindow(int width, int height, const std::string& title);
+    void createWindow(/*int width, int height, const std::string& title*/);
 };
 
