@@ -1,52 +1,27 @@
 #include "pch.h"
 #include "RenderSystem.h"
-#include <iostream>
 
-RenderSystem::RenderSystem()
-    : m_graphicsEngine(nullptr)
+void RenderSystem::createWindow(/*int width, int height, const std::string& title*/) 
 {
-}
 
-void RenderSystem::Init(GraphicsEngine* graphics)
-{
-    m_graphicsEngine = graphics;
-}
+    //sf::RenderWindow window(sf::VideoMode({ width, height }), title); // CrÃ©er la fenÃªtre
+    // create the window
+    sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "My window");
 
-void RenderSystem::start()
-{
-    std::cout << "Render system starting..." << std::endl;
-}
-
-void RenderSystem::addEntity(Entity* entity)
-{
-    if (entity &&
-        ecsManager->getComponent<ComponentRenderer>(entity) &&
-        ecsManager->getComponent<ComponentTransform>(entity))
+    // run the program as long as the window is open
+    while (window.isOpen())
     {
-        System::addEntity(entity);
-    }
-}
-
-void RenderSystem::update()
-{
-    for (Entity* entity : entities)
-    {
-        RenderEntity(entity);
-    }
-}
-
-void RenderSystem::RenderEntity(Entity* entity)
-{
-    auto transform = ecsManager->getComponent<ComponentTransform>(entity);
-    auto renderer = ecsManager->getComponent<ComponentRenderer>(entity);
-
-    if (transform && renderer && renderer->IsVisible())
-    {
-        Model* model = renderer->getModel();
-        if (model)
+        // check all the window's events that were triggered since the last iteration of the loop
+        while (const std::optional event = window.pollEvent())
         {
-            // Mettre � jour la matrice de transformation du mod�le
-            model->transform.matrix = transform->GetWorldMatrix();
+            // "close requested" event: we close the window
+            if (event->is<sf::Event::Closed>())
+                window.close();
         }
+
+        window.clear(); // Effacer la fenÃªtre
+        // ... dessiner ici ...
+        window.display(); // Afficher le contenu
     }
 }
+
