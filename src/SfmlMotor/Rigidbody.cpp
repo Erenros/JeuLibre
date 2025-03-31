@@ -29,6 +29,30 @@ float RigidBody::getMass() const {
     return mass;
 }
 
+void RigidBody::SetX(float _x) {
+    position.x = _x;
+}
+
+void RigidBody::SetY(float _y) {
+    position.y = _y;
+}
+
+float RigidBody::GetX() const {
+    return position.x;
+}
+
+float RigidBody::GetY() const {
+    return position.y;
+}
+
+Vector2 RigidBody::operator-(const Vector2& _right) const {
+    return Vector2(position.x - _right.x, position.y - _right.y);
+}
+
+Vector2 RigidBody::operator+(const Vector2& _right) const {
+    return Vector2(position.x + _right.x, position.y + _right.y);
+}
+
 std::string RigidBody::GetComponentName() const {
     return "RigidBody";
 }

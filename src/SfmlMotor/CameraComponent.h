@@ -9,10 +9,10 @@ private:
     sf::Vector2f offset;
 
 public:
-    CameraComponent(float width, float height)
+    CameraComponent(int width, int height)
         : targetEntity(nullptr), offset(0.f, 0.f) {
         view.setSize(width, height);
-        view.setCenter(width / 2.f, height / 2.f);
+        view.setCenter(width / 2, height / 2);
     }
 
     virtual ~CameraComponent() = default;
