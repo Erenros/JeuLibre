@@ -3,8 +3,29 @@
 
 GameManager::GameManager()
 {
+<<<<<<< Updated upstream
 
 
+=======
+	std::vector<sf::IntRect> idleFrames;
+	//idleFrames.push_back(sf::IntRect({ 100, 40 }, { 60, 50 })); // Cadre 1
+	idleFrames.push_back(sf::IntRect({ 180, 40 }, { 60, 50 })); // Cadre 2
+	idleFrames.push_back(sf::IntRect({ 260, 40 }, { 60, 50 })); // Cadre 3 
+	idleFrames.push_back(sf::IntRect({ 335, 40 }, { 60, 50 })); // Cadre 4
+	idleFrames.push_back(sf::IntRect({ 410, 40 }, { 60, 50 })); // Cadre 5
+	idleFrames.push_back(sf::IntRect({ 490, 40 }, { 60, 50 })); // Cadre 6 
+	idleFrames.push_back(sf::IntRect({ 565, 40 }, { 60, 50 })); // Cadre 7
+	idleFrames.push_back(sf::IntRect({ 640, 40 }, { 60, 50 })); // Cadre 8
+	idleFrames.push_back(sf::IntRect({ 565, 40 }, { 60, 50 })); // Cadre 7
+	idleFrames.push_back(sf::IntRect({ 490, 40 }, { 60, 50 })); // Cadre 6 
+	idleFrames.push_back(sf::IntRect({ 410, 40 }, { 60, 50 })); // Cadre 5
+	idleFrames.push_back(sf::IntRect({ 335, 40 }, { 60, 50 })); // Cadre 4
+	idleFrames.push_back(sf::IntRect({ 260, 40 }, { 60, 50 })); // Cadre 3 
+	// Ajoutez d'autres cadres selon vos besoins
+
+	AnimationComponent* idleAnimation = new AnimationComponent(idleFrames, 0.2f); // 0.2f est le temps par cadre
+	SpComp.setAnimation(idleAnimation);
+>>>>>>> Stashed changes
 }
 
 
