@@ -3,23 +3,22 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <iostream>
-#include "AnimationSystem.h"
 
 class SpriteComponent : public Component {
 private:
     sf::Texture texture;
     sf::Sprite sprite;
-    Animation* animation;
 
 public:
-
     SpriteComponent(const std::string& textureFile)
-        : animation(nullptr)
-    {
+        : texture(),
+        sprite([this, &textureFile]() -> sf::Sprite {
         if (!texture.loadFromFile(textureFile)) {
             std::cerr << "Erreur: Impossible de charger la texture depuis " << textureFile << std::endl;
         }
-        sprite.setTexture(texture);
+        return sf::Sprite(texture);
+            }())
+    {
     }
 
     virtual ~SpriteComponent() = default;
@@ -32,17 +31,7 @@ public:
         return sprite;
     }
 
-    void setAnimation(Animation* anim) {
-        animation = anim;
-        if (animation && !anim->getCurrentFrame().isEmpty())
-            sprite.setTextureRect(animation->getCurrentFrame());
-    }
-
-    Animation* getAnimation() const {
-        return animation;
-    }
-
     void setPosition(float x, float y) {
-        sprite.setPosition(x, y);
+        sprite.setPosition(sf::Vector2f(x, y));
     }
 };
