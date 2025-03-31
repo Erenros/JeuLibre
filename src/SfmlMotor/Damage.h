@@ -3,7 +3,7 @@
 
 class Damage : public Stats {
 private:
-    int value;  // Dégâts
+    int value;
 
 public:
     Damage(int value);
@@ -11,6 +11,5 @@ public:
     void SetValue(int v);
     int GetValue() const;
 
-    // Renvoie le nom du composant
     std::string GetComponentName() const override;
 };

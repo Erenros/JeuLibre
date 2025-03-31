@@ -7,7 +7,7 @@
 class LevelUpSystem : public System {
 private:
     std::unordered_map<size_t, int> levels;
-    // Calcule le seuil d'expérience pour passer au niveau suivant.
+
     int calculateThreshold(int level) const {
         return level * 100;
     }
