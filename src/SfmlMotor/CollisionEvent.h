@@ -6,7 +6,7 @@
 class CollisionEvent : public Event {
 public:
     CollisionEvent(Entity* a, Entity* b) : entityA(a), entityB(b) {
-        // V�rification des entit�s pass�es
+
         if (!entityA || !entityB) {
             std::cout << "Warning: Null entity in CollisionEvent constructor!" << std::endl;
         }

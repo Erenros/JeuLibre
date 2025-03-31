@@ -3,14 +3,25 @@
 
 GameManager::GameManager()
 {
+	std::vector<sf::IntRect> idleFrames;
+	idleFrames.push_back(sf::IntRect({ 100, 40 }, { 60, 50 })); // Cadre 1
+	idleFrames.push_back(sf::IntRect({ 180, 40 }, { 60, 50 })); // Cadre 2
+	idleFrames.push_back(sf::IntRect({ 260, 40 }, { 60, 50 })); // Cadre 3 
+	idleFrames.push_back(sf::IntRect({ 340, 40 }, { 60, 50 })); // Cadre 4
+	idleFrames.push_back(sf::IntRect({ 420, 40 }, { 60, 50 })); // Cadre 5
+	idleFrames.push_back(sf::IntRect({ 500, 40 }, { 60, 50 })); // Cadre 6 
+	idleFrames.push_back(sf::IntRect({ 580, 40 }, { 60, 50 })); // Cadre 7
+	idleFrames.push_back(sf::IntRect({ 660, 40 }, { 60, 50 })); // Cadre 8
+	// Ajoutez d'autres cadres selon vos besoins
 
-
+	AnimationComponent* idleAnimation = new AnimationComponent(idleFrames, 0.2f); // 0.1f est le temps par cadre
+	SpComp.setAnimation(idleAnimation);
 }
 
 
 void GameManager::Run()
 {
-	 window.create(sf::VideoMode({ 1200, 720 }), "My window");
+	window.create(sf::VideoMode({ 1200, 720 }), "My window");
 
 	mTimer.Reset();
 
@@ -21,6 +32,8 @@ void GameManager::Run()
 	//}
 
 
+	SpComp.setTexture("../../res/ProjetLibreMain/BlueSlimeSpriteSheet1.png");
+	SpComp.setPosition(200, 200);
 
 	// run the program as long as the window is open
 	while (window.isOpen())
@@ -37,7 +50,6 @@ void GameManager::Run()
 		}
 
 		Update(mTimer);
-
 		Draw(mTimer);
 	}
 
@@ -58,17 +70,22 @@ void GameManager::Update(const GameTimer& gt)
 
 	// Delete destroyed entities
 
+	// Mettre à jour l'animation
+	SpComp.update(gt.DeltaTime());
+
 }
 
 void GameManager::Draw(const GameTimer& gt)
 {
 	window.clear(sf::Color::Blue);
 
-	// draw here...
+	// Mettre à jour l'animation avant de dessiner
+	SpComp.update(gt.DeltaTime());
 
+	// Dessiner le sprite
+	window.draw(SpComp.getSprite());
 
-
-	// ... end the current frame
+	// ... fin du cadre actuel
 	window.display();
 }
 

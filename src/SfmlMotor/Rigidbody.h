@@ -26,5 +26,13 @@ public:
     void setMass(float mass);
     float getMass() const;
 
+    float GetX() const;
+    float GetY() const;
+    void SetX(float x);
+    void SetY(float y);
+
+    Vector2 operator-(const Vector2& _right) const;
+    Vector2 operator+(const Vector2& _right) const;
+
     std::string GetComponentName() const override;
 };
