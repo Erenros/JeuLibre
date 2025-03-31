@@ -10,7 +10,7 @@ GameManager::GameManager()
 
 void GameManager::Run()
 {
-	 window.create(sf::VideoMode({ 800, 600 }), "My window");
+	 window.create(sf::VideoMode({ 1200, 720 }), "My window");
 
 	mTimer.Reset();
 
