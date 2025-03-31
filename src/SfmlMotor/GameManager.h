@@ -1,5 +1,6 @@
 #pragma once
 #include "GameTimer.h"
+#include "SpriteComponent.h"
 
 
 class GameManager
@@ -24,6 +25,7 @@ public:
 
 protected:
 	GameTimer mTimer;
+	SpriteComponent SpComp;
 
 	sf::RenderWindow window;
 	sf::Font mFont;
