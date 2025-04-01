@@ -58,7 +58,7 @@ void GameManager::Run()
 
 
 
-void GameManager::Update(const GameTimer& gt)
+void GameManager::Update(const TimerSystem& gt)
 {
 
 	//Update
@@ -75,7 +75,7 @@ void GameManager::Update(const GameTimer& gt)
 
 }
 
-void GameManager::Draw(const GameTimer& gt)
+void GameManager::Draw(const TimerSystem& gt)
 {
 	window.clear(sf::Color::Blue);
 
