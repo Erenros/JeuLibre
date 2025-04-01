@@ -27,6 +27,9 @@ public:
 protected:
 	TimerSystem mTimer;
 	SpriteComponent SpComp;
+	SpriteComponent SpComp2;	
+	SpriteComponent SpComp3;
+
 	ColliderComponent* mCollider;
 	ColliderComponent* mCollider2;
 
