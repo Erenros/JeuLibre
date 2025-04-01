@@ -39,12 +39,7 @@ GameManager::GameManager()
 		BlackWizardIdleFrames.push_back(sf::IntRect({ 724, 42 }, { 70, 82 })); // Cadre 6
 		BlackWizardIdleFrames.push_back(sf::IntRect({ 839, 42 }, { 70, 82 })); // Cadre 7
 		BlackWizardIdleFrames.push_back(sf::IntRect({ 955, 42 }, { 70, 82 })); // Cadre 8
-		BlackWizardIdleFrames.push_back(sf::IntRect({ 839, 42 }, { 70, 82 })); // Cadre 7
-		BlackWizardIdleFrames.push_back(sf::IntRect({ 724, 42 }, { 70, 82 })); // Cadre 6
-		BlackWizardIdleFrames.push_back(sf::IntRect({ 609, 42 }, { 70, 82 })); // Cadre 5 
-		BlackWizardIdleFrames.push_back(sf::IntRect({ 495, 42 }, { 70, 82 })); // Cadre 4
-		BlackWizardIdleFrames.push_back(sf::IntRect({ 380, 42 }, { 70, 82 })); // Cadre 3
-		BlackWizardIdleFrames.push_back(sf::IntRect({ 265, 42 }, { 70, 82 })); // Cadre 2 
+
 
 
 		AnimationComponent* BlackWizardidleAnimation = new AnimationComponent(BlackWizardIdleFrames, 0.2f); // 0.2f est le temps par cadre
@@ -63,15 +58,30 @@ GameManager::GameManager()
 		BlackWizardWalkFrames.push_back(sf::IntRect({ 626, 182 }, { 66, 82 })); // Cadre 5 
 		BlackWizardWalkFrames.push_back(sf::IntRect({ 741, 182 }, { 66, 82 })); // Cadre 6
 		BlackWizardWalkFrames.push_back(sf::IntRect({ 856, 182 }, { 66, 82 })); // Cadre 7
-		//BlackWizardWalkFrames.push_back(sf::IntRect({ 741, 182 }, { 66, 82 })); // Cadre 6
-		//BlackWizardWalkFrames.push_back(sf::IntRect({ 626, 182 }, { 66, 82 })); // Cadre 5 
-		//BlackWizardWalkFrames.push_back(sf::IntRect({ 512, 182 }, { 66, 82 })); // Cadre 4
-		//BlackWizardWalkFrames.push_back(sf::IntRect({ 397, 182 }, { 66, 82 })); // Cadre 3
-		//BlackWizardWalkFrames.push_back(sf::IntRect({ 282, 182 }, { 66, 82 })); // Cadre 2 
+
 
 
 		AnimationComponent* BlackWizardwalkAnimation = new AnimationComponent(BlackWizardWalkFrames, 0.2f); // 0.2f est le temps par cadre
 		SpComp3.setAnimation(BlackWizardwalkAnimation);
+	}
+
+	// Black Wizard jump Animation
+	{
+		std::vector<sf::IntRect> BlackWizardJumpFrames;
+
+
+		//BlackWizardJumpFrames.push_back(sf::IntRect({ 151, 980 }, { 72, 82 })); // Cadre 1 
+		//BlackWizardJumpFrames.push_back(sf::IntRect({ 266, 980 }, { 72, 82 })); // Cadre 2 
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 391, 980 }, { 72, 82 })); // Cadre 3
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 512, 980 }, { 66, 82 })); // Cadre 4
+		//BlackWizardJumpFrames.push_back(sf::IntRect({ 626, 980 }, { 66, 82 })); // Cadre 5 
+		//BlackWizardJumpFrames.push_back(sf::IntRect({ 741, 980 }, { 66, 82 })); // Cadre 6
+		//BlackWizardJumpFrames.push_back(sf::IntRect({ 856, 980 }, { 66, 82 })); // Cadre 7
+
+
+
+		AnimationComponent* BlackWizardjumpAnimation = new AnimationComponent(BlackWizardJumpFrames, 0.5f); // 0.2f est le temps par cadre
+		SpComp4.setAnimation(BlackWizardjumpAnimation);
 	}
 
 
@@ -101,6 +111,9 @@ void GameManager::Run()
 
 	SpComp3.setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheet.png");
 	SpComp3.setPosition(200, 300);
+
+	SpComp4.setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheetBlank.png");
+	SpComp4.setPosition(200, 400);
 
 	sf::FloatRect bounds = SpComp.getSprite().getGlobalBounds();
 	mCollider = new ColliderComponent(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y);
@@ -134,6 +147,7 @@ void GameManager::Update(const TimerSystem& gt)
 	SpComp.update(gt.DeltaTime());
 	SpComp2.update(gt.DeltaTime());
 	SpComp3.update(gt.DeltaTime());
+	SpComp4.update(gt.DeltaTime());
 
 
 	// Mise à jour de la position du collider pour qu'elle corresponde à celle du sprite
@@ -165,6 +179,9 @@ void GameManager::Draw(const TimerSystem& gt)
 
 	SpComp3.update(gt.DeltaTime());
 	window.draw(SpComp3.getSprite());
+
+	SpComp4.update(gt.DeltaTime());
+	window.draw(SpComp4.getSprite());
 
 	// Dessiner une représentation visuelle du collider (rectangle rouge)
 	sf::RectangleShape rect;
