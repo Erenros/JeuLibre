@@ -35,6 +35,9 @@ void GameManager::Run()
 	SpComp.setTexture("../../res/ProjetLibreMain/BlueSlimeSpriteSheet1.png");
 	SpComp.setPosition(200, 200);
 
+	sf::FloatRect bounds = SpComp.getSprite().getGlobalBounds();
+	mCollider = new ColliderComponent(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y);
+	mCollider2 = new ColliderComponent(400.f, 200.f, bounds.size.x, bounds.size.y);
 	// run the program as long as the window is open
 	while (window.isOpen())
 	{
@@ -60,32 +63,52 @@ void GameManager::Run()
 
 void GameManager::Update(const TimerSystem& gt)
 {
-
-	//Update
-
-
-	// Physics and collisions
-	//UpdatePhysics();
-
-
-	// Delete destroyed entities
-
-	// Mettre à jour l'animation
+	// Mise à jour de l'animation
 	SpComp.update(gt.DeltaTime());
 
+	// Mise à jour de la position du collider pour qu'elle corresponde à celle du sprite
+	sf::Vector2f pos = SpComp.getSprite().getPosition();
+	mCollider->setPosition(pos.x, pos.y);
+
+	if (mCollider->isCollidingWith(*mCollider2))
+	{
+		// Déclencher l'événement de collision avec des entités fictives
+		Entity entityA("Player", 1);
+		Entity entityB("Obstacle", 2);
+
+		CollisionEvent collisionEvent(&entityA, &entityB);
+
+		std::cout << "Collision détectée et événement déclenché !" << std::endl;
+	}
 }
 
 void GameManager::Draw(const TimerSystem& gt)
 {
 	window.clear(sf::Color::Blue);
 
-	// Mettre à jour l'animation avant de dessiner
+	// Mise à jour de l'animation avant de dessiner
 	SpComp.update(gt.DeltaTime());
-
-	// Dessiner le sprite
 	window.draw(SpComp.getSprite());
 
-	// ... fin du cadre actuel
+	// Dessiner une représentation visuelle du collider (rectangle rouge)
+	sf::RectangleShape rect;
+	const sf::FloatRect& bounds = mCollider->getBoundingBox();
+	rect.setPosition(sf::Vector2f(bounds.position.x, bounds.position.y));
+	rect.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
+	rect.setFillColor(sf::Color::Transparent);
+	rect.setOutlineColor(sf::Color::Red);
+	rect.setOutlineThickness(1.f);
+	window.draw(rect);
+
+	sf::RectangleShape rect2;
+	const sf::FloatRect& bounds2 = mCollider2->getBoundingBox();
+	rect2.setPosition(sf::Vector2f(bounds2.position.x, bounds2.position.y));
+	rect2.setSize(sf::Vector2f(bounds2.size.x, bounds2.size.y));
+	rect2.setFillColor(sf::Color::Transparent);
+	rect2.setOutlineColor(sf::Color::Green);
+	rect2.setOutlineThickness(1.f);
+	window.draw(rect2);
+
 	window.display();
 }
 

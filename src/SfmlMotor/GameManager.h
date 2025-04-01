@@ -1,7 +1,8 @@
 #pragma once
-#include "GameTimer.h"
+#include "TimerSystem.h"
 #include "SpriteComponent.h"
-
+#include "ColliderComponent.h"
+#include "CollisionEvent.h"
 
 class GameManager
 {
@@ -11,8 +12,8 @@ private:
 
 	// __ Game loop __ 
 	//void UpdatePhysics();
-	virtual void Update(const GameTimer& gt);
-	virtual void Draw(const GameTimer& gt);
+	virtual void Update(const TimerSystem& gt);
+	virtual void Draw(const TimerSystem& gt);
 
 public:
 	GameManager();
@@ -24,8 +25,10 @@ public:
 	//void CreateWindow(unsigned int width, unsigned int height, const char* title, int fpsLimit = 60);
 
 protected:
-	GameTimer mTimer;
+	TimerSystem mTimer;
 	SpriteComponent SpComp;
+	ColliderComponent* mCollider;
+	ColliderComponent* mCollider2;
 
 	sf::RenderWindow window;
 	sf::Font mFont;
