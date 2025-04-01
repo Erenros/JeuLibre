@@ -5,20 +5,21 @@ GameManager::GameManager()
 {
 
 	std::vector<sf::IntRect> SlimeIdleFrames;
-	//idleFrames.push_back(sf::IntRect({ 100, 40 }, { 60, 50 })); // Cadre 1
-	SlimeIdleFrames.push_back(sf::IntRect({ 180, 40 }, { 60, 50 })); // Cadre 2
-	SlimeIdleFrames.push_back(sf::IntRect({ 260, 40 }, { 60, 50 })); // Cadre 3 
-	SlimeIdleFrames.push_back(sf::IntRect({ 335, 40 }, { 60, 50 })); // Cadre 4
-	SlimeIdleFrames.push_back(sf::IntRect({ 410, 40 }, { 60, 50 })); // Cadre 5
-	SlimeIdleFrames.push_back(sf::IntRect({ 490, 40 }, { 60, 50 })); // Cadre 6 
-	SlimeIdleFrames.push_back(sf::IntRect({ 565, 40 }, { 60, 50 })); // Cadre 7
-	SlimeIdleFrames.push_back(sf::IntRect({ 640, 40 }, { 60, 50 })); // Cadre 8
-	SlimeIdleFrames.push_back(sf::IntRect({ 565, 40 }, { 60, 50 })); // Cadre 7
-	SlimeIdleFrames.push_back(sf::IntRect({ 490, 40 }, { 60, 50 })); // Cadre 6 
-	SlimeIdleFrames.push_back(sf::IntRect({ 410, 40 }, { 60, 50 })); // Cadre 5
-	SlimeIdleFrames.push_back(sf::IntRect({ 335, 40 }, { 60, 50 })); // Cadre 4
-	SlimeIdleFrames.push_back(sf::IntRect({ 260, 40 }, { 60, 50 })); // Cadre 3 
-	
+	//SlimeIdleFrames.push_back(sf::IntRect({ 166, 80 }, { 65, 50 })); // Cadre 1
+	SlimeIdleFrames.push_back(sf::IntRect({ 278, 80 }, { 65, 46 })); // Cadre 2 
+	SlimeIdleFrames.push_back(sf::IntRect({ 398, 80 }, { 65, 46 })); // Cadre 3
+	SlimeIdleFrames.push_back(sf::IntRect({ 514, 80 }, { 65, 46 })); // Cadre 4
+	SlimeIdleFrames.push_back(sf::IntRect({ 629, 80 }, { 65, 46 })); // Cadre 5 
+	SlimeIdleFrames.push_back(sf::IntRect({ 746, 80 }, { 65, 46 })); // Cadre 6
+	SlimeIdleFrames.push_back(sf::IntRect({ 859, 80 }, { 65, 46 })); // Cadre 7
+	SlimeIdleFrames.push_back(sf::IntRect({ 974, 80 }, { 65, 46 })); // Cadre 8
+	SlimeIdleFrames.push_back(sf::IntRect({ 859, 80 }, { 65, 46 })); // Cadre 7
+	SlimeIdleFrames.push_back(sf::IntRect({ 746, 80 }, { 65, 46 })); // Cadre 6
+	SlimeIdleFrames.push_back(sf::IntRect({ 629, 80 }, { 65, 46 })); // Cadre 5 
+	SlimeIdleFrames.push_back(sf::IntRect({ 514, 80 }, { 65, 46 })); // Cadre 4
+	SlimeIdleFrames.push_back(sf::IntRect({ 398, 80 }, { 65, 46 })); // Cadre 3
+
+
 	AnimationComponent* idleAnimation = new AnimationComponent(SlimeIdleFrames, 0.2f); // 0.2f est le temps par cadre
 	SpComp.setAnimation(idleAnimation);
 }
@@ -37,7 +38,7 @@ void GameManager::Run()
 	//}
 
 
-	SpComp.setTexture("../../res/ProjetLibreMain/BlueSlimeSpriteSheet1.png");
+	SpComp.setTexture("../../res/ProjetLibreMain/BlueSlimeSpriteSheet.png");
 	SpComp.setPosition(200, 200);
 
 	// run the program as long as the window is open
