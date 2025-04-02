@@ -2,11 +2,30 @@
 #include "GameManager.h"
 
 GameManager::GameManager()
+    : mCollider(nullptr), mCollider2(nullptr)
 {
+
+}
+
+GameManager::~GameManager() {
+    delete mCollider;
+    delete mCollider2;
+}
+
+void GameManager::OnInit() {
+    window.create(sf::VideoMode({ 1200, 720 }), "My window");
+    mTimer.Reset();
+    LoadAnimationFrame();
+}
+
+void GameManager::SetupECS(GameManager* game)
+{
+}
+
+void GameManager::LoadAnimationFrame() {
 	//Slime idle Animation
 	{
 		std::vector<sf::IntRect> SlimeIdleFrames;
-
 
 		SlimeIdleFrames.push_back(sf::IntRect({ 278, 92 }, { 65, 46 })); // Cadre 2 
 		SlimeIdleFrames.push_back(sf::IntRect({ 398, 92 }, { 65, 46 })); // Cadre 3
@@ -109,28 +128,20 @@ GameManager::GameManager()
 		BlackWizardAttack1Frames.push_back(sf::IntRect({ 616, 402 }, { 114, 120 })); // Cadre 5 
 		BlackWizardAttack1Frames.push_back(sf::IntRect({ 731, 402 }, { 114, 120 })); // Cadre 6
 		BlackWizardAttack1Frames.push_back(sf::IntRect({ 846, 402 }, { 114, 120 })); // Cadre 7
-	
+
 
 
 		AnimationComponent* BlackWizardattack1Animation = new AnimationComponent(BlackWizardAttack1Frames, 0.2f); // 0.2f est le temps par cadre
 		SpComp5.setAnimation(BlackWizardattack1Animation);
 	}
-
 }
 
+void GameManager::OnRender() {
+    Draw(mTimer);
+}
 
-void GameManager::Run()
-{
-	window.create(sf::VideoMode({ 1200, 720 }), "My window");
-
-	mTimer.Reset();
-
-	//if (mpWindow == nullptr)
-	//{
-	//	std::cout << "Window not created, creating default window" << std::endl;
-	//	CreateWindow(1280, 720, "Default window");
-	//}
-
+void GameManager::Run() {
+    OnInit();
 
 	SpComp.setTexture("../../res/ProjetLibreMain/BlueSlimeSpriteSheet.png");
 	SpComp.setPosition(600, 200);
@@ -147,80 +158,67 @@ void GameManager::Run()
 	SpComp5.setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheet.png");
 	SpComp5.setPosition(200, 500);
 
-
 	sf::FloatRect bounds = SpComp.getSprite().getGlobalBounds();
 	mCollider = new ColliderComponent(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y);
 	mCollider2 = new ColliderComponent(400.f, 200.f, bounds.size.x, bounds.size.y);
-	// run the program as long as the window is open
-	while (window.isOpen())
-	{
 
-		mTimer.Tick();
+    while (window.isOpen())
+    {
 
-		// check all the window's events that were triggered since the last iteration of the loop
-		while (const std::optional event = window.pollEvent())
-		{
-			// "close requested" event: we close the window
-			if (event->is<sf::Event::Closed>())
-				window.close();
-		}
-
-		Update(mTimer);
-		Draw(mTimer);
-	}
+        mTimer.Tick();
 
 
+        while (const std::optional event = window.pollEvent())
+        {
+
+            if (event->is<sf::Event::Closed>())
+                window.close();
+        }
+
+        OnUpdate(mTimer);
+        Draw(mTimer);
+    }
 }
 
+void GameManager::OnUpdate(const TimerSystem& gt) {
+    SpComp.update(gt.DeltaTime());
+    SpComp2.update(gt.DeltaTime());
+    SpComp3.update(gt.DeltaTime());
+    SpComp4.update(gt.DeltaTime());
+    SpComp5.update(gt.DeltaTime());
 
+    sf::Vector2f pos = SpComp.getSprite().getPosition();
+    mCollider->setPosition(pos.x, pos.y);
 
-void GameManager::Update(const TimerSystem& gt)
-{
-	// Mise à jour de l'animation
-	SpComp.update(gt.DeltaTime());
-	SpComp2.update(gt.DeltaTime());
-	SpComp3.update(gt.DeltaTime());
-	SpComp4.update(gt.DeltaTime());
-	SpComp5.update(gt.DeltaTime());
+    if (mCollider->isCollidingWith(*mCollider2))
+    {
+        Entity entityA("Player", 1);
+        Entity entityB("Obstacle", 2);
+        CollisionEvent collisionEvent(&entityA, &entityB);
 
-
-	// Mise à jour de la position du collider pour qu'elle corresponde à celle du sprite
-	sf::Vector2f pos = SpComp.getSprite().getPosition();
-	mCollider->setPosition(pos.x, pos.y);
-
-	if (mCollider->isCollidingWith(*mCollider2))
-	{
-		// Déclencher l'événement de collision avec des entités fictives
-		Entity entityA("Player", 1);
-		Entity entityB("Obstacle", 2);
-
-		CollisionEvent collisionEvent(&entityA, &entityB);
-
-		std::cout << "Collision détectée et événement déclenché !" << std::endl;
-	}
+        std::cout << "Collision détectée et événement déclenché !" << std::endl;
+    }
 }
 
-void GameManager::Draw(const TimerSystem& gt)
-{
-	window.clear(sf::Color::Blue);
+void GameManager::Draw(const TimerSystem& gt) {
+    window.clear(sf::Color::Blue);
 
-	// Mise à jour de l'animation avant de dessiner
-	SpComp.update(gt.DeltaTime());
-	window.draw(SpComp.getSprite());
+    SpComp.update(gt.DeltaTime());
+    window.draw(SpComp.getSprite());
 
-	SpComp2.update(gt.DeltaTime());
-	window.draw(SpComp2.getSprite());
+    SpComp2.update(gt.DeltaTime());
+    window.draw(SpComp2.getSprite());
 
-	SpComp3.update(gt.DeltaTime());
-	window.draw(SpComp3.getSprite());
+    SpComp3.update(gt.DeltaTime());
+    window.draw(SpComp3.getSprite());
 
-	SpComp4.update(gt.DeltaTime());
-	window.draw(SpComp4.getSprite());
+    SpComp4.update(gt.DeltaTime());
+    window.draw(SpComp4.getSprite());
 
-	SpComp5.update(gt.DeltaTime());
-	window.draw(SpComp5.getSprite());
+    SpComp5.update(gt.DeltaTime());
+    window.draw(SpComp5.getSprite());
 
-	// Dessiner une représentation visuelle du collider (rectangle rouge)
+
 	sf::RectangleShape rect;
 	const sf::FloatRect& bounds = mCollider->getBoundingBox();
 	rect.setPosition(sf::Vector2f(bounds.position.x, bounds.position.y));
@@ -239,6 +237,6 @@ void GameManager::Draw(const TimerSystem& gt)
 	rect2.setOutlineThickness(1.f);
 	window.draw(rect2);
 
-	window.display();
+    window.display();
 }
 
