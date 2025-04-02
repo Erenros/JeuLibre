@@ -3,8 +3,14 @@
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
 #include "CollisionEvent.h"
+#include "CollisionSystem.h"
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include"ECS_Manager.h"
+#include "Stats.h"
+#include"Transform.h"
+#include "../ProjetLibreMain/PlayerScript.h"
+
 
 class GameManager
 {
@@ -31,6 +37,11 @@ private:
 
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;
+
+
+    ECS_Manager* gameManager;
+
+    Entity* CreatePlayer(ECS_Manager* ecsManager);
 
     sf::RenderWindow window;
     sf::Font mFont;

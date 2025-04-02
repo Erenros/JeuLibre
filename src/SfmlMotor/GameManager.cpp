@@ -20,6 +20,16 @@ void GameManager::OnInit() {
 
 void GameManager::SetupECS(GameManager* game)
 {
+	auto ecsManager = gameManager;
+	// Créer les systèmes
+	auto collisionSystem = ecsManager->addSystem<CollisionSystem>();
+
+	// Créer les entités
+	Entity* player = CreatePlayer(ecsManager);
+
+	// Démarrer les systèmes
+	collisionSystem->start();
+
 }
 
 void GameManager::LoadAnimationFrame() {
@@ -34,11 +44,11 @@ void GameManager::LoadAnimationFrame() {
 		SlimeIdleFrames.push_back(sf::IntRect({ 746, 92 }, { 65, 46 })); // Cadre 6
 		SlimeIdleFrames.push_back(sf::IntRect({ 859, 92 }, { 65, 46 })); // Cadre 7
 		SlimeIdleFrames.push_back(sf::IntRect({ 974, 92 }, { 65, 46 })); // Cadre 8
-		SlimeIdleFrames.push_back(sf::IntRect({ 859, 92 }, { 65, 46 })); // Cadre 7
-		SlimeIdleFrames.push_back(sf::IntRect({ 746, 92 }, { 65, 46 })); // Cadre 6
-		SlimeIdleFrames.push_back(sf::IntRect({ 629, 92 }, { 65, 46 })); // Cadre 5 
-		SlimeIdleFrames.push_back(sf::IntRect({ 514, 92 }, { 65, 46 })); // Cadre 4
-		SlimeIdleFrames.push_back(sf::IntRect({ 398, 92 }, { 65, 46 })); // Cadre 3
+		//SlimeIdleFrames.push_back(sf::IntRect({ 859, 92 }, { 65, 46 })); // Cadre 7
+		//SlimeIdleFrames.push_back(sf::IntRect({ 746, 92 }, { 65, 46 })); // Cadre 6
+		//SlimeIdleFrames.push_back(sf::IntRect({ 629, 92 }, { 65, 46 })); // Cadre 5 
+		//SlimeIdleFrames.push_back(sf::IntRect({ 514, 92 }, { 65, 46 })); // Cadre 4
+		//SlimeIdleFrames.push_back(sf::IntRect({ 398, 92 }, { 65, 46 })); // Cadre 3
 
 
 		AnimationComponent* SlimeidleAnimation = new AnimationComponent(SlimeIdleFrames, 0.2f); // 0.2f est le temps par cadre
@@ -238,5 +248,28 @@ void GameManager::Draw(const TimerSystem& gt) {
 	window.draw(rect2);
 
     window.display();
+}
+
+Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
+{
+	std::cout << "Creating Player..." << std::endl;
+	Entity* player = ecsManager->createEntity("Player");
+
+	auto playerTransform = ecsManager->addComponent<Transform>(player);
+	//playerTransform->setSize(1.0f, 1.0f, 1.0f);
+	playerTransform->setPosition(0.0f, 0.0f);
+
+	auto playerStats = ecsManager->addComponent<Stats>(player);
+	//playerStats->setMoveSpeed(2.0f);
+
+	auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
+	//playerCollider->SetRadius(1.0f);
+	//playerCollider->SetActive(true);
+
+	ecsManager->addScript<ScriptPlayer>(player);
+	ecsManager->addScript<ScriptPlayerController>(player);
+
+	std::cout << "Player created successfully" << std::endl;
+	return player;
 }
 
