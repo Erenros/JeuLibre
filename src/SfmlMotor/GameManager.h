@@ -24,8 +24,14 @@ private:
 
     TimerSystem mTimer;
     SpriteComponent SpComp;
+    SpriteComponent SpComp2;
+    SpriteComponent SpComp3;
+    SpriteComponent SpComp4;
+    SpriteComponent SpComp5;
+
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;
+
     sf::RenderWindow window;
     sf::Font mFont;
 };
