@@ -30,6 +30,7 @@ protected:
 	SpriteComponent SpComp2;	
 	SpriteComponent SpComp3;
 	SpriteComponent SpComp4;
+	SpriteComponent SpComp5;
 
 	ColliderComponent* mCollider;
 	ColliderComponent* mCollider2;

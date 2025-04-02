@@ -70,22 +70,51 @@ GameManager::GameManager()
 		std::vector<sf::IntRect> BlackWizardJumpFrames;
 
 
-		//BlackWizardJumpFrames.push_back(sf::IntRect({ 151, 980 }, { 72, 82 })); // Cadre 1 
-		//BlackWizardJumpFrames.push_back(sf::IntRect({ 266, 980 }, { 72, 82 })); // Cadre 2 
-		BlackWizardJumpFrames.push_back(sf::IntRect({ 391, 980 }, { 72, 82 })); // Cadre 3
-		BlackWizardJumpFrames.push_back(sf::IntRect({ 512, 980 }, { 66, 82 })); // Cadre 4
-		//BlackWizardJumpFrames.push_back(sf::IntRect({ 626, 980 }, { 66, 82 })); // Cadre 5 
-		//BlackWizardJumpFrames.push_back(sf::IntRect({ 741, 980 }, { 66, 82 })); // Cadre 6
-		//BlackWizardJumpFrames.push_back(sf::IntRect({ 856, 980 }, { 66, 82 })); // Cadre 7
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 151, 972 }, { 72, 90 })); // Cadre 1 
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 151, 972 }, { 72, 90 })); // Cadre 1 
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 266, 972 }, { 72, 90 })); // Cadre 2 
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 385, 972 }, { 72, 90 })); // Cadre 3
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 385, 972 }, { 72, 90 })); // Cadre 3
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 506, 957 }, { 72, 90 })); // Cadre 4*
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 506, 957 }, { 72, 90 })); // Cadre 4*
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 621, 950 }, { 72, 90 })); // Cadre 5*
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 621, 950 }, { 72, 90 })); // Cadre 5*
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 621, 950 }, { 72, 90 })); // Cadre 5*
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 746, 965 }, { 83, 90 })); // Cadre 6
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 746, 965 }, { 83, 90 })); // Cadre 6
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 746, 965 }, { 83, 90 })); // Cadre 6
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 746, 965 }, { 83, 90 })); // Cadre 6
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 853, 970 }, { 75, 90 })); // Cadre 7
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 853, 970 }, { 75, 90 })); // Cadre 7
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 963, 970 }, { 75, 90 })); // Cadre 8
+		BlackWizardJumpFrames.push_back(sf::IntRect({ 963, 970 }, { 75, 90 })); // Cadre 8
 
 
 
-		AnimationComponent* BlackWizardjumpAnimation = new AnimationComponent(BlackWizardJumpFrames, 0.5f); // 0.2f est le temps par cadre
+		AnimationComponent* BlackWizardjumpAnimation = new AnimationComponent(BlackWizardJumpFrames, 0.2f); // 0.2f est le temps par cadre
 		SpComp4.setAnimation(BlackWizardjumpAnimation);
 	}
 
 
 
+	// Black Wizard attack 1 Animation
+	{
+		std::vector<sf::IntRect> BlackWizardAttack1Frames;
+
+
+		BlackWizardAttack1Frames.push_back(sf::IntRect({ 157, 402 }, { 114, 120 })); // Cadre 1 
+		BlackWizardAttack1Frames.push_back(sf::IntRect({ 272, 402 }, { 114, 120 })); // Cadre 2 
+		BlackWizardAttack1Frames.push_back(sf::IntRect({ 387, 402 }, { 114, 120 })); // Cadre 3
+		BlackWizardAttack1Frames.push_back(sf::IntRect({ 502, 402 }, { 114, 120 })); // Cadre 4
+		BlackWizardAttack1Frames.push_back(sf::IntRect({ 616, 402 }, { 114, 120 })); // Cadre 5 
+		BlackWizardAttack1Frames.push_back(sf::IntRect({ 731, 402 }, { 114, 120 })); // Cadre 6
+		BlackWizardAttack1Frames.push_back(sf::IntRect({ 846, 402 }, { 114, 120 })); // Cadre 7
+	
+
+
+		AnimationComponent* BlackWizardattack1Animation = new AnimationComponent(BlackWizardAttack1Frames, 0.2f); // 0.2f est le temps par cadre
+		SpComp5.setAnimation(BlackWizardattack1Animation);
+	}
 
 }
 
@@ -112,8 +141,12 @@ void GameManager::Run()
 	SpComp3.setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheet.png");
 	SpComp3.setPosition(200, 300);
 
-	SpComp4.setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheetBlank.png");
+	SpComp4.setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheet.png");
 	SpComp4.setPosition(200, 400);
+
+	SpComp5.setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheet.png");
+	SpComp5.setPosition(200, 500);
+
 
 	sf::FloatRect bounds = SpComp.getSprite().getGlobalBounds();
 	mCollider = new ColliderComponent(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y);
@@ -148,6 +181,7 @@ void GameManager::Update(const TimerSystem& gt)
 	SpComp2.update(gt.DeltaTime());
 	SpComp3.update(gt.DeltaTime());
 	SpComp4.update(gt.DeltaTime());
+	SpComp5.update(gt.DeltaTime());
 
 
 	// Mise à jour de la position du collider pour qu'elle corresponde à celle du sprite
@@ -182,6 +216,9 @@ void GameManager::Draw(const TimerSystem& gt)
 
 	SpComp4.update(gt.DeltaTime());
 	window.draw(SpComp4.getSprite());
+
+	SpComp5.update(gt.DeltaTime());
+	window.draw(SpComp5.getSprite());
 
 	// Dessiner une représentation visuelle du collider (rectangle rouge)
 	sf::RectangleShape rect;
