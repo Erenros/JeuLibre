@@ -1,9 +1,16 @@
 #include "pch.h"
 #include "InputSystem.h"
+#include <SFML/Window/Keyboard.hpp>
 
 bool InputSystem::isKeyPressed(int key)
 {
-    return GetAsyncKeyState(key) & 0x8000;
+    switch (key) {
+    case 'Q': return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q);
+    case 'D': return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
+    case 'Z': return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Z);
+    case 'S': return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S);
+    default:  return false;
+    }
 }
 
 POINT InputSystem::getMousePosition()
@@ -15,5 +22,5 @@ POINT InputSystem::getMousePosition()
 
 bool InputSystem::isMouseButtonPressed(int button)
 {
-    return GetAsyncKeyState(button) & 0x8000;
+    return sf::Mouse::isButtonPressed(static_cast<sf::Mouse::Button>(button));
 }

@@ -8,6 +8,10 @@ private:
     sf::FloatRect boundingBox;
 
 public:
+    ColliderComponent()
+        : boundingBox({ 0.f, 0.f }, { 0.f, 0.f }) {
+    }
+
     inline ColliderComponent(float x, float y, float width, float height)
         : boundingBox({ x, y }, { width, height }) {
     }
