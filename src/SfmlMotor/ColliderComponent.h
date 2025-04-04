@@ -9,12 +9,15 @@ private:
 
 public:
     // Constructeur par défaut
-    ColliderComponent() : boundingBox({ 0.f, 0.f }, { 1.f, 1.f }) {
+    ColliderComponent() : boundingBox() {
+        boundingBox.position = { 0.f, 0.f };
+        boundingBox.size = { 1.f, 1.f };
     }
     
     // Constructeur avec paramètres
-    inline ColliderComponent(float x, float y, float width, float height)
-        : boundingBox({ x, y }, { width, height }) {
+    inline ColliderComponent(float x, float y, float width, float height) : boundingBox() {
+        boundingBox.position = { x, y };
+        boundingBox.size = { width, height };
     }
 
     inline virtual ~ColliderComponent() = default;
@@ -35,14 +38,9 @@ public:
         const sf::FloatRect& a = boundingBox;
         const sf::FloatRect& b = other.getBoundingBox();
 
-        float ax2 = a.position.x + a.size.x;
-        float ay2 = a.position.y + a.size.y;
-        float bx2 = b.position.x + b.size.x;
-        float by2 = b.position.y + b.size.y;
-
-        return (a.position.x < bx2 &&
-            ax2 > b.position.x &&
-            a.position.y < by2 &&
-            ay2 > b.position.y);
+        return (a.position.x < b.position.x + b.size.x &&
+            a.position.x + a.size.x > b.position.x &&
+            a.position.y < b.position.y + b.size.y &&
+            a.position.y + a.size.y > b.position.y);
     }
 };

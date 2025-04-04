@@ -1,66 +1,61 @@
 #pragma once
-#include "Component.h"
 #include <SFML/Graphics.hpp>
-#include <string>
-#include <iostream>
+#include "Component.h"
 #include "AnimationComponent.h"
+#include <memory>
+#include <iostream>
 
 class SpriteComponent : public Component {
 private:
-    sf::Texture texture;
-    std::optional<sf::Sprite> sprite;
-
-    AnimationComponent* animation = nullptr;
+    sf::Sprite sprite;
+    std::shared_ptr<AnimationComponent> animation;
+    sf::Texture defaultTexture;
 
 public:
-    SpriteComponent() = default;
-
-    SpriteComponent(const std::string& textureFile) {
-        setTexture(textureFile);
+    SpriteComponent() : Component(), animation(nullptr), defaultTexture(), sprite(defaultTexture) {
+        // Créer une texture par défaut de 1x1 pixel
+        sf::Image image({1, 1}, sf::Color::White);
+        defaultTexture.loadFromImage(image);
+        std::cout << "SpriteComponent créé" << std::endl;
     }
 
-    virtual ~SpriteComponent() = default;
+    virtual ~SpriteComponent() {
+        std::cout << "SpriteComponent détruit" << std::endl;
+    }
 
     virtual std::string GetComponentName() const override {
         return "SpriteComponent";
     }
 
-    sf::Sprite& getSprite() {
-        if (!sprite) {
-            throw std::runtime_error("Sprite not initialized");
-        }
-        return sprite.value();
-    }
-
-    void setTexture(const std::string& textureFile) {
-        if (!texture.loadFromFile(textureFile)) {
-            std::cerr << "Erreur: Impossible de charger la texture depuis " << textureFile << std::endl;
-            sprite.reset();
-        }
-        else {
-            // Créez le sprite en passant la texture
-            texture.setSmooth(true);
-            sprite = sf::Sprite(texture);
-        }
+    void setTexture(const sf::Texture& texture) {
+        sprite.setTexture(texture);
+        std::cout << "Texture appliquée au sprite" << std::endl;
     }
 
     void setPosition(float x, float y) {
-        if (sprite) {
-            sprite->setPosition(sf::Vector2f(x, y));
-        }
+        sprite.setPosition(sf::Vector2f(x, y));
     }
 
-    void setAnimation(AnimationComponent* anim) {
-        animation = anim;
-        if (animation && sprite) {
-            sprite->setTextureRect(animation->getCurrentFrame());
+    void setAnimation(std::shared_ptr<AnimationComponent> newAnimation) {
+        animation = newAnimation;
+        if (animation) {
+            sprite.setTextureRect(animation->getCurrentFrame());
+            std::cout << "Animation appliquée au sprite" << std::endl;
         }
     }
 
     void update(float deltaTime) {
-        if (animation && sprite) {
+        if (animation) {
             animation->update(deltaTime);
-            sprite->setTextureRect(animation->getCurrentFrame());
+            sprite.setTextureRect(animation->getCurrentFrame());
         }
+    }
+
+    const sf::Sprite& getSprite() const {
+        return sprite;
+    }
+
+    sf::Sprite& getSprite() {
+        return sprite;
     }
 };

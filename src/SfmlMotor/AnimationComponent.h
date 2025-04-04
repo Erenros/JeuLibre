@@ -1,43 +1,51 @@
 #pragma once
-#include "Component.h"
 #include <SFML/Graphics.hpp>
 #include <vector>
-#include <string>
+#include <iostream>
+#include "Component.h"
 
 class AnimationComponent : public Component {
 private:
     std::vector<sf::IntRect> frames;
-    float frameTime;
-    float accumulator;
-    size_t currentFrameIndex;
-    sf::IntRect currentFrame;
+    float timeBetweenFrames;
+    float elapsedTime;
+    int currentFrameIndex;
+    static int instanceCount;
+    int instanceId;
 
 public:
-    AnimationComponent(const std::vector<sf::IntRect>& frames, float frameTime)
-        : frames(frames), frameTime(frameTime), accumulator(0.f), currentFrameIndex(0)
-    {
+    AnimationComponent(const std::vector<sf::IntRect>& frames, float timeBetweenFrames = 0.1f) 
+        : Component(), frames(frames), timeBetweenFrames(timeBetweenFrames), elapsedTime(0.0f), currentFrameIndex(0) {
+        instanceId = ++instanceCount;
         if (!frames.empty()) {
-            currentFrame = frames[0];
+            std::cout << "Animation " << instanceId << " créée avec " << frames.size() << " frames" << std::endl;
         }
     }
 
-    virtual ~AnimationComponent() = default;
-
-    virtual std::string GetComponentName() const override {
-        return "AnimationComponent";
+    ~AnimationComponent() {
+        std::cout << "Animation " << instanceId << " détruite" << std::endl;
     }
 
     void update(float deltaTime) {
-        if (frames.empty()) return;
-        accumulator += deltaTime;
-        if (accumulator >= frameTime) {
-            accumulator = 0.f;
+        elapsedTime += deltaTime;
+        if (elapsedTime >= timeBetweenFrames) {
+            int oldFrame = currentFrameIndex;
             currentFrameIndex = (currentFrameIndex + 1) % frames.size();
-            currentFrame = frames[currentFrameIndex];
+            elapsedTime = 0.0f;
+            std::cout << "Animation " << instanceId << " : frame " << oldFrame << " -> " << currentFrameIndex << std::endl;
         }
     }
 
-    sf::IntRect getCurrentFrame() const {
-        return currentFrame;
+    const sf::IntRect& getCurrentFrame() const {
+        return frames[currentFrameIndex];
+    }
+
+    void reset() {
+        currentFrameIndex = 0;
+        elapsedTime = 0.0f;
+    }
+
+    virtual std::string GetComponentName() const override {
+        return "AnimationComponent";
     }
 };
