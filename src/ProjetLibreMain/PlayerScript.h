@@ -26,8 +26,9 @@ public:
     void setRigidBody(RigidBody* rb);
     void setInputSystem(InputSystem* inputSystem);
 
-    virtual std::string GetComponentName() const override { return "PlayerScript"; }
+    void setSpeed(float speed);
 
+    virtual std::string GetComponentName() const override { return "PlayerScript"; }
 
 private:
     RigidBody* m_RigidBody;

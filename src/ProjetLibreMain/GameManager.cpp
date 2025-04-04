@@ -26,41 +26,43 @@ void GameManager::OnInit() {
 
 void GameManager::SetupECS(GameManager* game)
 {
+    auto inputSystem = gameManager->addSystem<InputSystem>();
+    inputSystem->start();
+
     auto collisionSystem = gameManager->addSystem<CollisionSystem>();
-    Entity* player = CreatePlayer(gameManager);
     collisionSystem->start();
+
+    auto syncSystem = gameManager->addSystem<MovementSyncSystem>();
+    syncSystem->start();
+
+    Entity* player = CreatePlayer(gameManager);
 }
 
 void GameManager::LoadAnimationFrame() {
-    // Slime Idle Animation pour SpComp
     {
         std::vector<sf::IntRect> frames = AnimationData::getSlimeIdleFrames();
         AnimationComponent* anim = new AnimationComponent(frames, 0.2f);
         SpComp.setAnimation(anim);
     }
 
-    // Black Wizard Idle Animation pour SpComp2
     {
         std::vector<sf::IntRect> frames = AnimationData::getBlackWizardIdleFrames();
         AnimationComponent* anim = new AnimationComponent(frames, 0.2f);
         SpComp2.setAnimation(anim);
     }
 
-    // Black Wizard Walk Animation pour SpComp3
     {
         std::vector<sf::IntRect> frames = AnimationData::getBlackWizardWalkFrames();
         AnimationComponent* anim = new AnimationComponent(frames, 0.2f);
         SpComp3.setAnimation(anim);
     }
 
-    // Black Wizard Jump Animation pour SpComp4
     {
         std::vector<sf::IntRect> frames = AnimationData::getBlackWizardJumpFrames();
         AnimationComponent* anim = new AnimationComponent(frames, 0.2f);
         SpComp4.setAnimation(anim);
     }
 
-    // Black Wizard Attack 1 Animation pour SpComp5
     {
         std::vector<sf::IntRect> frames = AnimationData::getBlackWizardAttack1Frames();
         AnimationComponent* anim = new AnimationComponent(frames, 0.2f);
@@ -74,7 +76,6 @@ void GameManager::OnRender() {
 void GameManager::Run() {
     OnInit();
 
-    // D'abord, définir les textures et positions
     SpComp.setTexture(AnimationData::getSlimeSpritePath());
     SpComp.setPosition(600, 200);
 
@@ -90,15 +91,12 @@ void GameManager::Run() {
     SpComp5.setTexture(AnimationData::getBlackWizardSpritePath());
     SpComp5.setPosition(200, 500);
 
-    // Ensuite, affecter les animations une fois que les textures sont définies
     LoadAnimationFrame();
 
-    // Création des colliders à partir d'un sprite de test (SpComp)
     sf::FloatRect bounds = SpComp.getSprite().getGlobalBounds();
     mCollider = new ColliderComponent(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y);
     mCollider2 = new ColliderComponent(400.f, 200.f, bounds.size.x, bounds.size.y);
 
-    // Configuration de l'ECS (création d'entités et systèmes)
     SetupECS(this);
 
     while (window.isOpen())
@@ -125,6 +123,8 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     SpComp3.update(gt.DeltaTime());
     SpComp4.update(gt.DeltaTime());
     SpComp5.update(gt.DeltaTime());
+
+    gameManager->update();
 
     if (mPlayerSprite)
         mPlayerSprite->update(gt.DeltaTime());
@@ -201,6 +201,7 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
     PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
     ps->setRigidBody(playerRigidBody);
     ps->setInputSystem(inputSystem);
+    ps->setSpeed(100.0f);
 
     SpriteComponent* spriteComp = ecsManager->addComponent<SpriteComponent>(player);
     spriteComp->setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheet.png");
