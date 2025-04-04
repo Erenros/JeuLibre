@@ -10,6 +10,7 @@ public:
 
     void SetValue(int v);
     int GetValue() const;
+    void takeDamage(int damage) override;
 
     std::string GetComponentName() const override;
 };

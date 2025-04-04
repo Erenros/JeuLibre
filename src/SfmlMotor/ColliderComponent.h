@@ -8,6 +8,11 @@ private:
     sf::FloatRect boundingBox;
 
 public:
+    // Constructeur par défaut
+    ColliderComponent() : boundingBox({ 0.f, 0.f }, { 1.f, 1.f }) {
+    }
+    
+    // Constructeur avec paramètres
     inline ColliderComponent(float x, float y, float width, float height)
         : boundingBox({ x, y }, { width, height }) {
     }

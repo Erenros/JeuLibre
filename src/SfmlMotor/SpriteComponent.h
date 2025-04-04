@@ -39,6 +39,7 @@ public:
         }
         else {
             // Créez le sprite en passant la texture
+            texture.setSmooth(true);
             sprite = sf::Sprite(texture);
         }
     }

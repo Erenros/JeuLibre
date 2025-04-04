@@ -2,7 +2,7 @@
 #include "GameManager.h"
 
 GameManager::GameManager()
-    : mCollider(nullptr), mCollider2(nullptr)
+    : mCollider(nullptr), mCollider2(nullptr), gameManager(nullptr)
 {
 
 }
@@ -10,6 +10,7 @@ GameManager::GameManager()
 GameManager::~GameManager() {
     delete mCollider;
     delete mCollider2;
+    delete gameManager;
 }
 
 void GameManager::OnInit() {
@@ -20,16 +21,19 @@ void GameManager::OnInit() {
 
 void GameManager::SetupECS(GameManager* game)
 {
-	auto ecsManager = gameManager;
+	// Initialiser gameManager s'il n'est pas déjà initialisé
+	if (!gameManager) {
+		gameManager = new ECS_Manager();
+	}
+	
 	// Créer les systèmes
-	auto collisionSystem = ecsManager->addSystem<CollisionSystem>();
+	auto collisionSystem = gameManager->addSystem<CollisionSystem>();
 
 	// Créer les entités
-	Entity* player = CreatePlayer(ecsManager);
+	Entity* player = CreatePlayer(gameManager);
 
 	// Démarrer les systèmes
 	collisionSystem->start();
-
 }
 
 void GameManager::LoadAnimationFrame() {
@@ -155,6 +159,7 @@ void GameManager::Run() {
 
 	SpComp.setTexture("../../res/ProjetLibreMain/BlueSlimeSpriteSheet.png");
 	SpComp.setPosition(600, 200);
+	
 
 	SpComp2.setTexture("../../res/ProjetLibreMain/BlackWizardSpriteSheet.png");
 	SpComp2.setPosition(200, 200);
@@ -259,15 +264,14 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	//playerTransform->setSize(1.0f, 1.0f, 1.0f);
 	playerTransform->setPosition(0.0f, 0.0f);
 
-	auto playerStats = ecsManager->addComponent<Stats>(player);
+	auto playerStats = ecsManager->addComponent<Life>(player, 100); // Valeur initiale de vie à 100
 	//playerStats->setMoveSpeed(2.0f);
 
 	auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
 	//playerCollider->SetRadius(1.0f);
 	//playerCollider->SetActive(true);
 
-	ecsManager->addScript<ScriptPlayer>(player);
-	ecsManager->addScript<ScriptPlayerController>(player);
+	PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
 
 	std::cout << "Player created successfully" << std::endl;
 	return player;

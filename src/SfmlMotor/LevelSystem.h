@@ -27,6 +27,23 @@ public:
     }
 
     virtual ~LevelSystem() = default;
+
+    virtual void setECSManager(ECS_Manager* manager) override {
+        ecsManager = manager;
+    }
+
+    virtual void start() override {
+        // Initialisation du système de niveaux
+    }
+
+    virtual void update() override {
+        // Mise à jour du système de niveaux
+    }
+
+    virtual void addEntity(Entity* entity) override {
+        // Ajout d'une entité au système de niveaux
+    }
+
     void loadLevel(int levelIndex) {
         if (levelIndex < 0 || levelIndex >= static_cast<int>(levels.size())) {
             std::cerr << "Erreur: Niveau invalide !" << std::endl;
@@ -46,8 +63,5 @@ public:
         else {
             std::cout << "Dernier niveau atteint." << std::endl;
         }
-    }
-
-    virtual void update() override {
     }
 };
