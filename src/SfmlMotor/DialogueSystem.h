@@ -14,13 +14,24 @@ public:
     DialogueSystem(ECS_Manager* manager)
         : ecsManager(manager), font("arial.ttf")
     {
-
     }
 
     virtual ~DialogueSystem() = default;
 
-    virtual void update() override {
+    virtual void setECSManager(ECS_Manager* manager) override {
+        ecsManager = manager;
+    }
 
+    virtual void start() override {
+        // Initialisation du système de dialogue
+    }
+
+    virtual void update() override {
+        // Mise à jour du système de dialogue
+    }
+
+    virtual void addEntity(Entity* entity) override {
+        // Ajout d'une entité au système de dialogue
     }
 
     void render(sf::RenderWindow& window) {

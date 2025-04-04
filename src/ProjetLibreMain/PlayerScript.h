@@ -1,40 +1,35 @@
 #pragma once
-#include "RigidBody.h"
-#include "InputSystem.h"
-#include "ScriptInterface.h"
-#include "Entity.h"
-#include "ECS_Manager.h"
-#include "Component.h"
+#include "Script.h"
+#include "StateMachineComponent.h"
+#include "PlayerStates.h"
+#include "Transform.h"
+#include "Life.h"
+#include "AnimationComponent.h"
+#include <SFML/Window/Event.hpp>
 #include <string>
 
-class PlayerScript : public Component, public IScript {
+class PlayerScript : public Script {
+private:
+    StateMachineComponent* stateMachine;
+    Transform* transform;
+    AnimationComponent* animationComponent;
+    Life* stats;
+    bool movingRight;
+    float verticalSpeed;
+    bool onGround;
+    bool jumpRequested;
+    bool isDead;
+    bool isRunning;
+    float attackCooldown;
+    float attackRange;
+    int attackDamage;
+
 public:
     PlayerScript();
-
-    virtual ~PlayerScript() = default;
-
-    void updateScript(float dt);
-
-    void update() override;
-
     void start() override;
-
-    void setEntity(Entity* entity) override;
-    void setECSManager(ECS_Manager* manager) override;
-    Entity* getEntity() const override;
-
-    void setRigidBody(RigidBody* rb);
-    void setInputSystem(InputSystem* inputSystem);
-
-    void setSpeed(float speed);
-
-    virtual std::string GetComponentName() const override { return "PlayerScript"; }
-
-private:
-    RigidBody* m_RigidBody;
-    InputSystem* m_InputSystem;
-    float m_Speed;
-
-    Entity* m_entity;
-    ECS_Manager* m_ecsManager;
+    void update() override;
+    void handleEvent(const sf::Event& event);
+    void attack();
+    void takeDamage(int damage);
+    void die();
 };

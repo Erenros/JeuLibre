@@ -6,13 +6,15 @@
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
+#include "CollisionEvent.h"
+#include "CollisionSystem.h"
+#include <SFML/Graphics.hpp>
+#include <iostream>
+#include"ECS_Manager.h"
 #include "Stats.h"
 #include"Transform.h"
+#include "../ProjetLibreMain/PlayerScript.h"
 
-#include "PlayerScript.h"
-
-#include"ECS_Manager.h"
-#include <iostream>
 
 class GameManager
 {

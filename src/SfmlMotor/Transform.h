@@ -1,6 +1,7 @@
 #pragma once
 #include "Component.h"
 #include <SFML/System/Vector2.hpp>
+#include "Component.h"
 
 class Transform : public Component {
 public:
@@ -17,6 +18,8 @@ public:
     inline sf::Vector2f getPosition() const { return position; }
     inline void setPosition(const sf::Vector2f& pos) { position = pos; }
     inline void setPosition(float x, float y) { position = { x, y }; }
-
-    std::string GetComponentName() const override { return "Transform"; }
+    
+    virtual std::string GetComponentName() const override {
+        return "Transform";
+    }
 };

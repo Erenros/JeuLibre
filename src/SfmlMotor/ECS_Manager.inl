@@ -1,9 +1,9 @@
-﻿template<typename T>
-T* ECS_Manager::addComponent(Entity* entity) {
+﻿template<typename T, typename... Args>
+T* ECS_Manager::addComponent(Entity* entity, Args&&... args) {
     if (!entity) return nullptr;
 
-    T* component = new T();
-    component->SetEntityId(entity->getId());
+    T* component = new T(std::forward<Args>(args)...);
+    component->SetEntityId(static_cast<int>(entity->getId()));
 
     entityComponents[entity->getId()][std::type_index(typeid(T))] = component;
     return component;
@@ -37,7 +37,7 @@ template<typename T>
 T* ECS_Manager::getComponent(Entity* entity) {
     if (!entity) return nullptr;
 
-    auto entityFind = entityComponents.find(entity->getId());
+    auto entityFind = entityComponents.find(static_cast<int>(entity->getId()));
     if (entityFind != entityComponents.end()) {
         auto componentFind = entityFind->second.find(std::type_index(typeid(T)));
         if (componentFind != entityFind->second.end()) {
@@ -78,7 +78,7 @@ template<typename T>
 bool ECS_Manager::removeComponent(Entity* entity) {
     if (!entity) return false;
 
-    auto entityFind = entityComponents.find(entity->getId());
+    auto entityFind = entityComponents.find(static_cast<int>(entity->getId()));
     if (entityFind != entityComponents.end()) {
         auto componentFind = entityFind->second.find(std::type_index(typeid(T)));
         if (componentFind != entityFind->second.end()) {
@@ -96,7 +96,7 @@ bool ECS_Manager::removeSystem() {
 
     for (auto it = m_systems.begin(); it != m_systems.end(); ++it) {
         if (T* castedSystem = dynamic_cast<T*>(*it)) {
-            delete* it;  // Lib�re la m�moire
+            delete* it;  // Libére la mémoire
             m_systems.erase(it);  // Retire du vector
             return true;
         }
@@ -108,7 +108,7 @@ template<typename T>
 bool ECS_Manager::removeScript(Entity* entity) {
     if (!entity) return false;
 
-    auto it = entityScripts.find(entity->getId());
+    auto it = entityScripts.find(static_cast<int>(entity->getId()));
     if (it != entityScripts.end()) {
         auto& scripts = it->second;
         for (auto scriptIt = scripts.begin(); scriptIt != scripts.end(); ++scriptIt) {
