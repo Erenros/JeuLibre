@@ -7,12 +7,14 @@
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
 #include "Stats.h"
-#include"Transform.h"
+#include "Transform.h"
 
 #include "PlayerScript.h"
 
-#include"ECS_Manager.h"
+#include "ECS_Manager.h"
+#include "StageSystem.h"
 #include <iostream>
+#include <SFML/Graphics.hpp>
 
 class GameManager
 {
@@ -40,8 +42,8 @@ private:
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;
 
-
     ECS_Manager* gameManager;
+    StageSystem* stageSystem; // Système de niveau affiché
 
     Entity* CreatePlayer(ECS_Manager* ecsManager);
 

@@ -12,6 +12,11 @@ namespace AnimationData {
         return "../../res/ProjetLibreMain/BlackWizardSpriteSheet.png";
     }
 
+    inline std::string getLevelSprite() {
+        return "../../res/ProjetLibreMain/TestLv.png";
+    }
+
+
     // Slime Idle Animation (12 frames)
     inline std::vector<sf::IntRect> getSlimeIdleFrames() {
         std::vector<sf::IntRect> frames;

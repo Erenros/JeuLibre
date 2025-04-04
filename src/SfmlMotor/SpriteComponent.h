@@ -38,7 +38,6 @@ public:
             sprite.reset();
         }
         else {
-            // Créez le sprite en passant la texture
             sprite = sf::Sprite(texture);
         }
     }
