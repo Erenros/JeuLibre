@@ -31,6 +31,7 @@ GameManager::~GameManager() {
 void GameManager::OnInit() {
     window.create(sf::VideoMode({ 1200, 720 }), "My window");
     mTimer.Reset();
+    mTimer.Start();
 
     std::cout << "=== Chargement des textures ===" << std::endl;
     

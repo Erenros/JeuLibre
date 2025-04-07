@@ -46,7 +46,7 @@ void TimerSystem::Start() {
 	if (mStopped) {
 		__int64 startTime;
 		QueryPerformanceCounter((LARGE_INTEGER*)&startTime);
-		if (mStopTime > 0) {
+		if (mStopTime >= 0) {
 			mPausedTime += (startTime - mStopTime);
 			mPrevTime = startTime;
 			mStopTime = 0;
