@@ -4,6 +4,8 @@
 #include <optional>
 
 static SpriteComponent* mPlayerSprite = nullptr;
+static SpriteComponent* mStageSprite = nullptr;
+
 
 GameManager::GameManager()
     : mCollider(nullptr)
@@ -36,6 +38,7 @@ void GameManager::SetupECS(GameManager* game)
     syncSystem->start();
 
     Entity* player = CreatePlayer(gameManager);
+    Entity* hellStage = CreateHellStage(gameManager);
 }
 
 void GameManager::LoadAnimationFrame() {
@@ -93,11 +96,29 @@ void GameManager::Run() {
 
     LoadAnimationFrame();
 
-    sf::FloatRect bounds = SpComp.getSprite().getGlobalBounds();
-    mCollider = new ColliderComponent(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y);
-    mCollider2 = new ColliderComponent(400.f, 200.f, bounds.size.x, bounds.size.y);
-
     SetupECS(this);
+
+    if (mPlayerSprite)
+    {
+        const sf::FloatRect& playerBounds = mPlayerSprite->getSprite().getGlobalBounds();
+        mCollider = new ColliderComponent(
+            playerBounds.position.x,
+            playerBounds.position.y,
+            playerBounds.size.x,
+            playerBounds.size.y
+        );
+    }
+
+    if (mStageSprite)
+    {
+        const sf::FloatRect& stageBounds = mStageSprite->getSprite().getGlobalBounds();
+        mCollider2 = new ColliderComponent(
+            stageBounds.position.x,
+            stageBounds.position.y,
+            stageBounds.size.x,
+            stageBounds.size.y
+        );
+    }
 
     while (window.isOpen())
     {
@@ -118,6 +139,7 @@ void GameManager::Run() {
 }
 
 void GameManager::OnUpdate(const TimerSystem& gt) {
+    // Mise à jour des animations
     SpComp.update(gt.DeltaTime());
     SpComp2.update(gt.DeltaTime());
     SpComp3.update(gt.DeltaTime());
@@ -129,17 +151,20 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     if (mPlayerSprite)
         mPlayerSprite->update(gt.DeltaTime());
 
-    sf::Vector2f pos = SpComp.getSprite().getPosition();
+    sf::Vector2f pos = mPlayerSprite->getSprite().getPosition();
     mCollider->setPosition(pos.x, pos.y);
+
+    std::cout << "Player collider position: " << pos.x << ", " << pos.y << std::endl;
 
     if (mCollider->isCollidingWith(*mCollider2))
     {
-        Entity entityA("Player", 1);
+       /* Entity entityA("Player", 1);
         Entity entityB("Obstacle", 2);
         CollisionEvent collisionEvent(&entityA, &entityB);
-        std::cout << "Collision détectée et événement déclenché !" << std::endl;
+        std::cout << "Collision détectée et événement déclenché !" << std::endl;*/
     }
 }
+
 
 void GameManager::Draw(const TimerSystem& gt) {
     window.clear(sf::Color::Blue);
@@ -161,6 +186,9 @@ void GameManager::Draw(const TimerSystem& gt) {
 
     if (mPlayerSprite)
         window.draw(mPlayerSprite->getSprite());
+
+    if (mStageSprite)
+        window.draw(mStageSprite->getSprite());
 
     sf::RectangleShape rect;
     const sf::FloatRect& bounds = mCollider->getBoundingBox();
@@ -196,6 +224,7 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 
     auto playerStats = ecsManager->addComponent<Stats>(player);
     auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
+    playerCollider->setCollisionMode(CollisionMode::AABB);
 
     InputSystem* inputSystem = ecsManager->getSystem<InputSystem>();
     PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
@@ -218,3 +247,41 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
     std::cout << "Player created successfully" << std::endl;
     return player;
 }
+
+Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
+{
+    std::cout << "Creating HellStage..." << std::endl;
+    Entity* stage = ecsManager->createEntity("HellStage");
+
+    auto stageTransform = ecsManager->addComponent<Transform>(stage);
+    stageTransform->setPosition(0.0f, 0.0f);
+
+    SpriteComponent* spriteComp = ecsManager->addComponent<SpriteComponent>(stage);
+    spriteComp->setTexture(AnimationData::getLevelSprite());
+    spriteComp->setPosition(0, 0);
+
+    ColliderComponent* collider = ecsManager->addComponent<ColliderComponent>(stage);
+    collider->setCollisionMode(CollisionMode::ColorBased);
+
+    sf::Texture* levelTexture = new sf::Texture();
+    if (!levelTexture->loadFromFile(AnimationData::getLevelSprite()))
+    {
+        std::cerr << "Failed to load level texture from file: " << AnimationData::getLevelSprite() << std::endl;
+    }
+    else
+    {
+        if (!collider->loadColorCollisionDataFromTexture(*levelTexture, { sf::Color::Red, sf::Color::Green }))
+        {
+            std::cerr << "Failed to load HellStage collision data." << std::endl;
+        }
+    }
+
+    HellStageScript* stageScript = ecsManager->addScript<HellStageScript>(stage);
+    stageScript->start();
+
+    mStageSprite = spriteComp;
+
+    std::cout << "HellStage created successfully" << std::endl;
+    return stage;
+}
+

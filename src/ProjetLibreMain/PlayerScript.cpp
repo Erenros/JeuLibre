@@ -47,8 +47,6 @@ void PlayerScript::updateScript(float dt) {
     pos.x += movement.x * m_Speed * dt;
     pos.y += movement.y * m_Speed * dt;
     m_RigidBody->setPosition(pos);
-
-    std::cout << "New position: (" << pos.x << ", " << pos.y << ")" << std::endl;
 }
 
 void PlayerScript::update() {

@@ -10,6 +10,7 @@
 #include "Transform.h"
 
 #include "PlayerScript.h"
+#include "HellStageScript.h"
 
 #include "ECS_Manager.h"
 #include "StageSystem.h"
@@ -43,9 +44,10 @@ private:
     ColliderComponent* mCollider2;
 
     ECS_Manager* gameManager;
-    StageSystem* stageSystem; // Système de niveau affiché
+    StageSystem* stageSystem;
 
     Entity* CreatePlayer(ECS_Manager* ecsManager);
+    Entity* CreateHellStage(ECS_Manager* ecsManager);
 
     sf::RenderWindow window;
     sf::Font mFont;
