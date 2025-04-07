@@ -34,12 +34,14 @@ void TimerSystem::Reset() {
 	QueryPerformanceFrequency((LARGE_INTEGER*)&countsPerSec);
 	mSecondsPerCount = 1.0 / static_cast<double>(countsPerSec);
 
-	mCurrTime = 0;
-	mBaseTime = 0;
-	mPrevTime = 0;
+	QueryPerformanceCounter((LARGE_INTEGER*)&mCurrTime);
+	mBaseTime = mCurrTime;
+	mPrevTime = mCurrTime;
 	mStopTime = 0;
 	mPausedTime = 0;
-	mStopped = true;
+	mStopped = false;
+
+	std::cout << "TimerSystem: Reset - mSecondsPerCount = " << mSecondsPerCount << std::endl;
 }
 
 void TimerSystem::Start() {
@@ -52,6 +54,7 @@ void TimerSystem::Start() {
 			mStopTime = 0;
 			mStopped = false;
 		}
+		std::cout << "TimerSystem: Started" << std::endl;
 	}
 }
 
@@ -61,6 +64,7 @@ void TimerSystem::Stop() {
 		QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
 		mStopTime = currTime;
 		mStopped = true;
+		std::cout << "TimerSystem: Stopped" << std::endl;
 	}
 }
 
@@ -78,5 +82,11 @@ void TimerSystem::Tick() {
 
 	if (mDeltaTime < 0.0) {
 		mDeltaTime = 0.0;
+	}
+
+	static int frameCount = 0;
+	frameCount++;
+	if (frameCount % 60 == 0) {
+		std::cout << "TimerSystem: deltaTime = " << mDeltaTime << std::endl;
 	}
 }

@@ -3,6 +3,7 @@
 #include "CollisionSystem.h"
 #include "CollisionEvent.h"
 #include "MovementSyncSystem.h"
+#include "../SfmlMotor/AnimationSystem.h"
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
