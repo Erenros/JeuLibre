@@ -39,23 +39,29 @@ void GameManager::OnInit() {
     // Appliquer les textures aux sprites
     std::cout << "Application de la texture du Slime..." << std::endl;
     SpComp.setTexture(slimeTexture);
-    SpComp.setPosition(600.f, 200.f);
+    SpComp.setPosition(100.f, 100.f);
+    std::cout << "Position Slime: " << SpComp.getSprite().getPosition().x << ", " << SpComp.getSprite().getPosition().y << std::endl;
+    std::cout << "Taille texture Slime: " << slimeTexture.getSize().x << "x" << slimeTexture.getSize().y << std::endl;
 
     std::cout << "Application de la texture du Black Wizard (Idle)..." << std::endl;
     SpComp2.setTexture(blackWizardTexture);
-    SpComp2.setPosition(200.f, 200.f);
+    SpComp2.setPosition(300.f, 100.f);
+    std::cout << "Position Black Wizard Idle: " << SpComp2.getSprite().getPosition().x << ", " << SpComp2.getSprite().getPosition().y << std::endl;
 
     std::cout << "Application de la texture du Black Wizard (Walk)..." << std::endl;
     SpComp3.setTexture(blackWizardTexture);
-    SpComp3.setPosition(200.f, 300.f);
+    SpComp3.setPosition(500.f, 100.f);
+    std::cout << "Position Black Wizard Walk: " << SpComp3.getSprite().getPosition().x << ", " << SpComp3.getSprite().getPosition().y << std::endl;
 
     std::cout << "Application de la texture du Black Wizard (Jump)..." << std::endl;
     SpComp4.setTexture(blackWizardTexture);
-    SpComp4.setPosition(200.f, 400.f);
+    SpComp4.setPosition(700.f, 100.f);
+    std::cout << "Position Black Wizard Jump: " << SpComp4.getSprite().getPosition().x << ", " << SpComp4.getSprite().getPosition().y << std::endl;
 
     std::cout << "Application de la texture du Black Wizard (Attack)..." << std::endl;
     SpComp5.setTexture(blackWizardTexture);
-    SpComp5.setPosition(200.f, 500.f);
+    SpComp5.setPosition(900.f, 100.f);
+    std::cout << "Position Black Wizard Attack: " << SpComp5.getSprite().getPosition().x << ", " << SpComp5.getSprite().getPosition().y << std::endl;
 
     // Puis charger les animations
     std::cout << "\n=== Configuration des animations ===" << std::endl;
@@ -70,6 +76,7 @@ void GameManager::SetupECS()
 {
     // Créer les systèmes
     auto timerSystem = gameManager->addSystem<TimerSystem>();
+    auto animSystem = gameManager->addSystem<AnimationSystem>();
     auto collisionSystem = gameManager->addSystem<CollisionSystem>();
     auto inputSystem = gameManager->addSystem<InputSystem>();
     auto syncSystem = gameManager->addSystem<MovementSyncSystem>();
@@ -89,6 +96,7 @@ void GameManager::SetupECS()
 
     // Démarrer les systèmes
     timerSystem->start();
+    animSystem->start();
     collisionSystem->start();
     inputSystem->start();
     syncSystem->start();
@@ -104,7 +112,7 @@ void GameManager::LoadAnimationFrame() {
         auto slimeEntity = gameManager->createEntity("Slime");
         auto slimeAnim = gameManager->addComponent<AnimationComponent>(slimeEntity, slimeIdleFrames, 0.1f);
         if (slimeAnim) {
-            SpComp.setAnimation(std::shared_ptr<AnimationComponent>(slimeAnim, [](AnimationComponent*) {}));
+            SpComp.setAnimation(std::shared_ptr<AnimationComponent>(slimeAnim));
         }
     }
 
@@ -114,7 +122,7 @@ void GameManager::LoadAnimationFrame() {
         auto blackWizardIdleEntity = gameManager->createEntity("BlackWizardIdle");
         auto blackWizardIdleAnim = gameManager->addComponent<AnimationComponent>(blackWizardIdleEntity, blackWizardIdleFrames, 0.1f);
         if (blackWizardIdleAnim) {
-            SpComp2.setAnimation(std::shared_ptr<AnimationComponent>(blackWizardIdleAnim, [](AnimationComponent*) {}));
+            SpComp2.setAnimation(std::shared_ptr<AnimationComponent>(blackWizardIdleAnim));
         }
     }
 
@@ -124,7 +132,7 @@ void GameManager::LoadAnimationFrame() {
         auto blackWizardWalkEntity = gameManager->createEntity("BlackWizardWalk");
         auto blackWizardWalkAnim = gameManager->addComponent<AnimationComponent>(blackWizardWalkEntity, blackWizardWalkFrames, 0.1f);
         if (blackWizardWalkAnim) {
-            SpComp3.setAnimation(std::shared_ptr<AnimationComponent>(blackWizardWalkAnim, [](AnimationComponent*) {}));
+            SpComp3.setAnimation(std::shared_ptr<AnimationComponent>(blackWizardWalkAnim));
         }
     }
 
@@ -134,7 +142,7 @@ void GameManager::LoadAnimationFrame() {
         auto blackWizardJumpEntity = gameManager->createEntity("BlackWizardJump");
         auto blackWizardJumpAnim = gameManager->addComponent<AnimationComponent>(blackWizardJumpEntity, blackWizardJumpFrames, 0.1f);
         if (blackWizardJumpAnim) {
-            SpComp4.setAnimation(std::shared_ptr<AnimationComponent>(blackWizardJumpAnim, [](AnimationComponent*) {}));
+            SpComp4.setAnimation(std::shared_ptr<AnimationComponent>(blackWizardJumpAnim));
         }
     }
 
@@ -144,7 +152,7 @@ void GameManager::LoadAnimationFrame() {
         auto blackWizardAttackEntity = gameManager->createEntity("BlackWizardAttack");
         auto blackWizardAttackAnim = gameManager->addComponent<AnimationComponent>(blackWizardAttackEntity, blackWizardAttackFrames, 0.1f);
         if (blackWizardAttackAnim) {
-            SpComp5.setAnimation(std::shared_ptr<AnimationComponent>(blackWizardAttackAnim, [](AnimationComponent*) {}));
+            SpComp5.setAnimation(std::shared_ptr<AnimationComponent>(blackWizardAttackAnim));
         }
     }
 }
@@ -165,11 +173,22 @@ void GameManager::Run() {
 
     int frameCount = 0;
     std::string lastState = "";
+    
+    sf::Clock clock;
+    float deltaTime = 0.0f;
+
+    // Démarrer le TimerSystem
+    mTimer.Start();
+
 
     while (window.isOpen()) {
+        // Calculer le deltaTime
+        deltaTime = clock.restart().asSeconds();
+        
+        // Mettre à jour le TimerSystem avec le deltaTime
         mTimer.Tick();
 
-        // Traiter les événements
+        // Gestion des événements
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>())
                 window.close();
@@ -196,8 +215,13 @@ void GameManager::Run() {
             }
         }
 
+        // Mise à jour avec le deltaTime correct
+        std::cout << "DeltaTime: " << deltaTime << std::endl;
         OnUpdate(mTimer);
         Draw(mTimer);
+
+        // Petite pause pour éviter une utilisation CPU excessive
+        sf::sleep(sf::milliseconds(16)); // ~60 FPS
     }
 }
 
@@ -217,7 +241,7 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     SpComp4.update(gt.DeltaTime());
     SpComp5.update(gt.DeltaTime());
 
-    // Mise à jour du système ECS
+    // Mise à jour du système ECS (qui inclut maintenant l'AnimationSystem)
     if (gameManager) {
         gameManager->update();
     }
@@ -236,8 +260,7 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     sf::Vector2f pos = SpComp.getSprite().getPosition();
     mCollider->setPosition(pos.x, pos.y);
 
-    if (mCollider->isCollidingWith(*mCollider2))
-    {
+    if (mCollider->isCollidingWith(*mCollider2)) {
         Entity entityA("Player", 1);
         Entity entityB("Obstacle", 2);
         CollisionEvent collisionEvent(&entityA, &entityB);
@@ -245,9 +268,9 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 }
 
 void GameManager::Draw(const TimerSystem& gt) {
-    window.clear(sf::Color::Blue);
+    window.clear(sf::Color::Blue); 
 
-    // Dessin des sprites sans mise à jour
+    // Dessin des sprites
     window.draw(SpComp.getSprite());
     window.draw(SpComp2.getSprite());
     window.draw(SpComp3.getSprite());

@@ -7,7 +7,7 @@
 #include <SFML/Window.hpp>
 #include <SFML/System.hpp>
 #include "Life.h"
-#include "../SfmlMotor/TimerSystem.h"
+#include "TimerSystem.h"
 #include "AnimationData.h"
 
 PlayerScript::PlayerScript() : transform(nullptr), movingRight(true), verticalSpeed(0.0f), onGround(true), isDead(false),
