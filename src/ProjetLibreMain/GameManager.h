@@ -4,6 +4,7 @@
 #include "CollisionEvent.h"
 #include "MovementSyncSystem.h"
 #include "../SfmlMotor/AnimationSystem.h"
+#include "HellStageScript.h"
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
@@ -14,7 +15,7 @@
 #include"ECS_Manager.h"
 #include "Stats.h"
 #include"Transform.h"
-#include "../ProjetLibreMain/PlayerScript.h"
+#include "PlayerScript.h"
 
 
 class GameManager
@@ -39,11 +40,14 @@ private:
     SpriteComponent SpComp3;
     SpriteComponent SpComp4;
     SpriteComponent SpComp5;
+    SpriteComponent HellStage;
 
     Entity* player;
+    Entity* hellstage;
 
     sf::Texture slimeTexture;
     sf::Texture blackWizardTexture;
+    sf::Texture hellStageTexture;
 
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;
@@ -52,6 +56,7 @@ private:
     ECS_Manager* gameManager;
 
     Entity* CreatePlayer(ECS_Manager* ecsManager);
+    Entity* CreateHellStage(ECS_Manager* ecsManager);
 
     sf::RenderWindow window;
     sf::Font mFont;

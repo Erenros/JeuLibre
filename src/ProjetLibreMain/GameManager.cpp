@@ -6,7 +6,6 @@
 #include "StateMachineSystem.h"
 #include <iostream>
 
-
 GameManager::GameManager()
     : mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager())
 {
@@ -17,6 +16,11 @@ GameManager::GameManager()
     if (!blackWizardTexture.loadFromFile(AnimationData::getBlackWizardSpritePath())) {
         std::cerr << "Erreur: Impossible de charger la texture du Black Wizard" << std::endl;
     }
+
+    if (!hellStageTexture.loadFromFile(AnimationData::getLevelSprite())) {
+        std::cerr << "Erreur: Impossible de charger la texture du HellStage" << std::endl;
+    }
+
 }
 
 GameManager::~GameManager() {
@@ -63,6 +67,11 @@ void GameManager::OnInit() {
     SpComp5.setPosition(900.f, 100.f);
     std::cout << "Position Black Wizard Attack: " << SpComp5.getSprite().getPosition().x << ", " << SpComp5.getSprite().getPosition().y << std::endl;
 
+    std::cout << "Application de la texture du Hell Stage..." << std::endl;
+    HellStage.setTexture(hellStageTexture);
+    HellStage.setPosition(0.f, 0.f);
+    std::cout << "Position Hell Stage: " << HellStage.getSprite().getPosition().x << ", " << HellStage.getSprite().getPosition().y << std::endl;
+
     // Puis charger les animations
     std::cout << "\n=== Configuration des animations ===" << std::endl;
     LoadAnimationFrame();
@@ -93,6 +102,7 @@ void GameManager::SetupECS()
 
     // Créer les entités
     Entity* player = CreatePlayer(gameManager);
+    Entity* hellstage = CreatePlayer(gameManager);
 
     // Démarrer les systèmes
     timerSystem->start();
@@ -276,6 +286,7 @@ void GameManager::Draw(const TimerSystem& gt) {
     window.draw(SpComp3.getSprite());
     window.draw(SpComp4.getSprite());
     window.draw(SpComp5.getSprite());
+    window.draw(HellStage.getSprite());
 
     // Dessin du joueur
     if (player) {
@@ -335,11 +346,45 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 
     // Ajouter le collider
     auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
-    
+    playerCollider->setCollisionMode(CollisionMode::AABB);
+
     // Ajouter le script du joueur qui gère la machine à états
     PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
 
     std::cout << "Player created successfully" << std::endl;
     return player;
+}
+
+Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
+{
+    std::cout << "Creating HellStage..." << std::endl;
+    hellstage = ecsManager->createEntity("HellStage");
+
+    // Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
+    float initialPosX = 600.0f;
+    float initialPosY = 300.0f;
+
+    // Ajouter le composant de transformation
+    auto hellstageTransform = ecsManager->addComponent<Transform>(hellstage);
+    hellstageTransform->setPosition(initialPosX, initialPosY);
+
+    // Ajouter le composant de sprite
+    auto hellstageSprite = ecsManager->addComponent<SpriteComponent>(hellstage);
+    hellstageSprite->setTexture(blackWizardTexture);
+    hellstageSprite->setPosition(initialPosX, initialPosY);
+
+    // Ajouter les statistiques du joueur
+    auto hellstageStats = ecsManager->addComponent<Life>(hellstage, 100);
+
+    // Ajouter le collider
+    auto hellstageCollider = ecsManager->addComponent<ColliderComponent>(hellstage);
+    hellstageCollider->setCollisionMode(CollisionMode::AABB);
+
+    // Ajouter le script du joueur qui gère la machine à états
+    HellStageScript* stageScript = ecsManager->addScript<HellStageScript>(hellstage);
+    stageScript->start();
+
+    std::cout << "HellStage created successfully" << std::endl;
+    return hellstage;
 }
 

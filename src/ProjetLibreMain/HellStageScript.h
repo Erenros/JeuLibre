@@ -4,6 +4,7 @@
 #include "ColliderComponent.h"
 #include "EventSystem.h"
 #include "CollisionEvent.h"
+#include "HellStageScript.h"
 #include <iostream>
 
 class HellStageScript : public IScript {
