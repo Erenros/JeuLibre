@@ -26,8 +26,8 @@ public:
     Entity* createEntity(const std::string& name);
     const std::vector<Entity*>& getAllEntities() const;
 
-    template<typename T>
-    T* addComponent(Entity* entity);
+    template<typename T, typename... Args>
+    T* addComponent(Entity* entity, Args&&... args);
 
     template<typename T>
     T* addSystem();
