@@ -39,6 +39,8 @@ private:
     SpriteComponent SpComp4;
     SpriteComponent SpComp5;
 
+    Entity* player;
+
     sf::Texture slimeTexture;
     sf::Texture blackWizardTexture;
 

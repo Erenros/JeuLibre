@@ -22,11 +22,11 @@ namespace AnimationData {
         frames.push_back(sf::IntRect(sf::Vector2i(746, 92), sf::Vector2i(65, 46))); // Cadre 6
         frames.push_back(sf::IntRect(sf::Vector2i(859, 92), sf::Vector2i(65, 46))); // Cadre 7
         frames.push_back(sf::IntRect(sf::Vector2i(974, 92), sf::Vector2i(65, 46))); // Cadre 8
-        frames.push_back(sf::IntRect(sf::Vector2i(859, 92), sf::Vector2i(65, 46))); // Cadre 7
-        frames.push_back(sf::IntRect(sf::Vector2i(746, 92), sf::Vector2i(65, 46))); // Cadre 6
-        frames.push_back(sf::IntRect(sf::Vector2i(629, 92), sf::Vector2i(65, 46))); // Cadre 5 
-        frames.push_back(sf::IntRect(sf::Vector2i(514, 92), sf::Vector2i(65, 46))); // Cadre 4
-        frames.push_back(sf::IntRect(sf::Vector2i(398, 92), sf::Vector2i(65, 46))); // Cadre 3
+        //frames.push_back(sf::IntRect(sf::Vector2i(859, 92), sf::Vector2i(65, 46))); // Cadre 7
+        //frames.push_back(sf::IntRect(sf::Vector2i(746, 92), sf::Vector2i(65, 46))); // Cadre 6
+        //frames.push_back(sf::IntRect(sf::Vector2i(629, 92), sf::Vector2i(65, 46))); // Cadre 5 
+        //frames.push_back(sf::IntRect(sf::Vector2i(514, 92), sf::Vector2i(65, 46))); // Cadre 4
+        //frames.push_back(sf::IntRect(sf::Vector2i(398, 92), sf::Vector2i(65, 46))); // Cadre 3
         return frames;
     }
 

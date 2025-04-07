@@ -32,7 +32,7 @@ public:
             int oldFrame = currentFrameIndex;
             currentFrameIndex = (currentFrameIndex + 1) % frames.size();
             elapsedTime = 0.0f;
-            std::cout << "Animation " << instanceId << " : frame " << oldFrame << " -> " << currentFrameIndex << std::endl;
+            //std::cout << "Animation " << instanceId << " : frame " << oldFrame << " -> " << currentFrameIndex << std::endl;
         }
     }
 

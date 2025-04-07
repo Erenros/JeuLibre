@@ -2,7 +2,8 @@
 #include "GameManager.h"
 #include "AnimationData.h"
 #include <optional>
-#include"InputSystem.h"
+#include "InputSystem.h"
+#include "StateMachineSystem.h"
 #include <iostream>
 
 
@@ -68,17 +69,32 @@ void GameManager::OnInit() {
 void GameManager::SetupECS()
 {
     // Créer les systèmes
+    auto timerSystem = gameManager->addSystem<TimerSystem>();
     auto collisionSystem = gameManager->addSystem<CollisionSystem>();
     auto inputSystem = gameManager->addSystem<InputSystem>();
     auto syncSystem = gameManager->addSystem<MovementSyncSystem>();
+    auto stateMachineSystem = gameManager->addSystem<StateMachineSystem>();
+
+    // Configurer le TimerSystem
+    timerSystem->Reset();
+    timerSystem->Start();
+
+    // Configurer le StateMachineSystem
+    if (stateMachineSystem) {
+        stateMachineSystem->setTimer(timerSystem);
+    }
 
     // Créer les entités
     Entity* player = CreatePlayer(gameManager);
 
     // Démarrer les systèmes
+    timerSystem->start();
     collisionSystem->start();
     inputSystem->start();
     syncSystem->start();
+    if (stateMachineSystem) {
+        stateMachineSystem->start();
+    }
 }
 
 void GameManager::LoadAnimationFrame() {
@@ -147,12 +163,37 @@ void GameManager::Run() {
     mCollider = new ColliderComponent(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y);
     mCollider2 = new ColliderComponent(400.f, 200.f, bounds.size.x, bounds.size.y);
 
+    int frameCount = 0;
+    std::string lastState = "";
+
     while (window.isOpen()) {
         mTimer.Tick();
 
+        // Traiter les événements
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>())
                 window.close();
+            
+            // Transmettre l'événement au script du joueur
+            if (player) {
+                auto playerScript = gameManager->getScript<PlayerScript>(player);
+                if (playerScript) {
+                    playerScript->handleEvent(event.value());
+                }
+            }
+        }
+
+        // Debug - Afficher l'état actuel du joueur (mais uniquement toutes les 30 frames)
+        frameCount++;
+        if (player && frameCount % 30 == 0) {
+            auto stateMachine = gameManager->getComponent<StateMachineComponent>(player);
+            if (stateMachine) {
+                std::string currentState = stateMachine->getCurrentStateName();
+                if (!currentState.empty() && currentState != lastState) {
+                    std::cout << "État actuel: " << currentState << std::endl;
+                    lastState = currentState;
+                }
+            }
         }
 
         OnUpdate(mTimer);
@@ -164,6 +205,11 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     static int frameCount = 0;
     frameCount++;
     
+    // Mise à jour du TimerSystem
+    if (auto timerSystem = gameManager->getSystem<TimerSystem>()) {
+        timerSystem->Tick();
+    }
+
     // Mise à jour des animations
     SpComp.update(gt.DeltaTime());
     SpComp2.update(gt.DeltaTime());
@@ -176,6 +222,16 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
         gameManager->update();
     }
 
+    // Synchroniser la position du sprite avec le Transform pour le joueur
+    if (player) {
+        auto transform = gameManager->getComponent<Transform>(player);
+        auto spriteComp = gameManager->getComponent<SpriteComponent>(player);
+        
+        if (transform && spriteComp) {
+            spriteComp->setPosition(transform->getPosition().x, transform->getPosition().y);
+        }
+    }
+
     // Mise à jour des collisions
     sf::Vector2f pos = SpComp.getSprite().getPosition();
     mCollider->setPosition(pos.x, pos.y);
@@ -185,7 +241,6 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
         Entity entityA("Player", 1);
         Entity entityB("Obstacle", 2);
         CollisionEvent collisionEvent(&entityA, &entityB);
-
     }
 }
 
@@ -198,6 +253,14 @@ void GameManager::Draw(const TimerSystem& gt) {
     window.draw(SpComp3.getSprite());
     window.draw(SpComp4.getSprite());
     window.draw(SpComp5.getSprite());
+
+    // Dessin du joueur
+    if (player) {
+        auto playerSprite = gameManager->getComponent<SpriteComponent>(player);
+        if (playerSprite) {
+            window.draw(playerSprite->getSprite());
+        }
+    }
 
     // Dessin des colliders
     sf::RectangleShape rect;
@@ -224,19 +287,33 @@ void GameManager::Draw(const TimerSystem& gt) {
 Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 {
     std::cout << "Creating Player..." << std::endl;
-    Entity* player = ecsManager->createEntity("Player");
+    player = ecsManager->createEntity("Player");
 
+    // Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
+    float initialPosX = 600.0f;
+    float initialPosY = 300.0f;
+
+    // Ajouter le composant de transformation
     auto playerTransform = ecsManager->addComponent<Transform>(player);
-    //playerTransform->setSize(1.0f, 1.0f, 1.0f);
-    playerTransform->setPosition(0.0f, 0.0f);
+    playerTransform->setPosition(initialPosX, initialPosY);
 
-    auto playerStats = ecsManager->addComponent<Life>(player, 100); // Valeur initiale de vie à 100
-    //playerStats->setMoveSpeed(2.0f);
+    // Ajouter le composant de sprite
+    auto playerSprite = ecsManager->addComponent<SpriteComponent>(player);
+    playerSprite->setTexture(blackWizardTexture);
+    playerSprite->setPosition(initialPosX, initialPosY);
 
+    // Ajouter le composant d'animation avec l'animation idle par défaut
+    std::vector<sf::IntRect> idleFrames = AnimationData::getBlackWizardIdleFrames();
+    auto playerAnimation = ecsManager->addComponent<AnimationComponent>(player, idleFrames, 0.1f);
+    playerSprite->setAnimation(std::shared_ptr<AnimationComponent>(playerAnimation, [](AnimationComponent*) {}));
+
+    // Ajouter les statistiques du joueur
+    auto playerStats = ecsManager->addComponent<Life>(player, 100);
+
+    // Ajouter le collider
     auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
-    //playerCollider->SetRadius(1.0f);
-    //playerCollider->SetActive(true);
-
+    
+    // Ajouter le script du joueur qui gère la machine à états
     PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
 
     std::cout << "Player created successfully" << std::endl;
