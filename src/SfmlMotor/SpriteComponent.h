@@ -36,6 +36,10 @@ public:
         sprite.setPosition(sf::Vector2f(x, y));
     }
 
+    void setScale(float x, float y) {
+        sprite.setScale({ x, y });
+    }
+
     void setAnimation(std::shared_ptr<AnimationComponent> newAnimation) {
         animation = newAnimation;
         if (animation) {
