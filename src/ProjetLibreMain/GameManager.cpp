@@ -57,7 +57,7 @@ void GameManager::OnInit() {
 	mTimer.Start();
 
 	// Charger la police pour les textes
-	if (!mFont.openFromFile("arial.ttf")) {
+	if (!mFont.openFromFile("../../res/SfmlMotor/Arial.ttf")) {
 		std::cerr << "Erreur: Impossible de charger la police" << std::endl;
 	}
 
@@ -79,35 +79,30 @@ void GameManager::OnInit() {
 	// Initialiser les textes
 	levelText = new sf::Text(mFont);
 	levelText->setString("Niveau: 1");
-	levelText->setFont(mFont);
 	levelText->setCharacterSize(24);
 	levelText->setFillColor(sf::Color::White);
 	levelText->setPosition({ 450, 300 });
 
 	expText = new sf::Text(mFont);
-	expText->setString("Expérience: 0/100");
-	expText->setFont(mFont);
+	expText->setString("Experience: 0/100");
 	expText->setCharacterSize(18);
 	expText->setFillColor(sf::Color::White);
 	expText->setPosition({ 450, 380 });
 
 	healthText = new sf::Text(mFont);
-	healthText->setString("Santé: 100/100");
-	healthText->setFont(mFont);
+	healthText->setString("HP: 100/100");
 	healthText->setCharacterSize(18);
 	healthText->setFillColor(sf::Color::White);
 	healthText->setPosition({ 450, 420 });
 
 	attackText = new sf::Text(mFont);
-	attackText->setString("Attaque: 10");
-	attackText->setFont(mFont);
+	attackText->setString("Att: 10");
 	attackText->setCharacterSize(18);
 	attackText->setFillColor(sf::Color::White);
 	attackText->setPosition({ 450, 450 });
 
 	defenseText = new sf::Text(mFont);
-	defenseText->setString("Défense: 5");
-	defenseText->setFont(mFont);
+	defenseText->setString("Def: 5");
 	defenseText->setCharacterSize(18);
 	defenseText->setFillColor(sf::Color::White);
 	defenseText->setPosition({ 450, 480 });
@@ -360,10 +355,10 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 					// Afficher les statistiques actuelles
 					std::cout << "Statistiques actuelles du joueur:" << std::endl;
 					std::cout << "Niveau: " << playerScript->getLevel() << std::endl;
-					std::cout << "Expérience: " << playerScript->getExperience() << "/" << playerScript->getExperienceToNextLevel() << std::endl;
-					std::cout << "Santé: " << playerScript->getCurrentHealth() << "/" << playerScript->getMaxHealth() << std::endl;
-					std::cout << "Attaque: " << playerScript->getAttack() << std::endl;
-					std::cout << "Défense: " << playerScript->getDefense() << std::endl;
+					std::cout << "Exp: " << playerScript->getExperience() << "/" << playerScript->getExperienceToNextLevel() << std::endl;
+					std::cout << "HP: " << playerScript->getCurrentHealth() << "/" << playerScript->getMaxHealth() << std::endl;
+					std::cout << "Att: " << playerScript->getAttack() << std::endl;
+					std::cout << "Def: " << playerScript->getDefense() << std::endl;
 				}
 			}
 		} else {
@@ -498,7 +493,7 @@ void GameManager::DrawStatsWindow() {
 		
 		// Expérience
 		ss.str("");
-		ss << "Expérience: " << playerScript->getExperience() << "/" << playerScript->getExperienceToNextLevel();
+		ss << "Exp: " << playerScript->getExperience() << "/" << playerScript->getExperienceToNextLevel();
 		expText->setString(ss.str());
 		
 		// Barre d'expérience
@@ -507,17 +502,17 @@ void GameManager::DrawStatsWindow() {
 		
 		// Santé
 		ss.str("");
-		ss << "Santé: " << playerScript->getCurrentHealth() << "/" << playerScript->getMaxHealth();
+		ss << "HP: " << playerScript->getCurrentHealth() << "/" << playerScript->getMaxHealth();
 		healthText->setString(ss.str());
 		
 		// Attaque
 		ss.str("");
-		ss << "Attaque: " << playerScript->getAttack();
+		ss << "Att: " << playerScript->getAttack();
 		attackText->setString(ss.str());
 		
 		// Défense
 		ss.str("");
-		ss << "Défense: " << playerScript->getDefense();
+		ss << "Def: " << playerScript->getDefense();
 		defenseText->setString(ss.str());
 		
 		// Dessiner les éléments
