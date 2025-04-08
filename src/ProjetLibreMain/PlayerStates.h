@@ -21,13 +21,13 @@ public:
         : State(entity, ecsManager), animationComponent(nullptr), spriteComponent(nullptr), idleTimer(0.0f) {}
     
     void enter() override {
-        std::cout << ">>> Entrant dans l'état IDLE" << std::endl;
+        std::cout << ">>> Entrant dans l'etat IDLE" << std::endl;
         animationComponent = ecsManager->getComponent<AnimationComponent>(entity);
         spriteComponent = ecsManager->getComponent<SpriteComponent>(entity);
         
         if (animationComponent) {
             std::vector<sf::IntRect> idleFrames = AnimationData::getBlackWizardIdleFrames();
-            *animationComponent = AnimationComponent(idleFrames, 0.1f);
+            animationComponent->setFrames(idleFrames);
             animationComponent->reset();
         }
         
@@ -35,24 +35,26 @@ public:
     }
     
     void exit() override {
-        std::cout << "<<< Sortant de l'état IDLE" << std::endl;
+        std::cout << "<<< Sortant de l'etat IDLE" << std::endl;
     }
     
     void update(float deltaTime) override {
         idleTimer += deltaTime;
+
+        spriteComponent->update(deltaTime);
         
         // Afficher les touches pressées uniquement à intervalles réguliers
         if (static_cast<int>(idleTimer * 10) % 30 == 0) {
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q)) {
-                std::cout << "Touche Q/D détectée dans IDLE" << std::endl;
+                std::cout << "Touche Q/D detectee dans IDLE" << std::endl;
             }
             
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)) {
-                std::cout << "Touche Espace (saut) détectée dans IDLE" << std::endl;
+                std::cout << "Touche Espace (saut) detectee dans IDLE" << std::endl;
             }
             
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)) {
-                std::cout << "Touche E (attaque) détectée dans IDLE" << std::endl;
+                std::cout << "Touche E (attaque) detectee dans IDLE" << std::endl;
             }
         }
     }
@@ -96,7 +98,7 @@ public:
           transform(nullptr), moveSpeed(300.0f), movingRight(true), stateTimer(0.0f) {}
     
     void enter() override {
-        std::cout << ">>> Entrant dans l'état WALK" << std::endl;
+        std::cout << ">>> Entrant dans l'etat WALK" << std::endl;
         animationComponent = ecsManager->getComponent<AnimationComponent>(entity);
         spriteComponent = ecsManager->getComponent<SpriteComponent>(entity);
         transform = ecsManager->getComponent<Transform>(entity);
@@ -104,25 +106,33 @@ public:
         
         if (animationComponent) {
             std::vector<sf::IntRect> walkFrames = AnimationData::getBlackWizardWalkFrames();
-            *animationComponent = AnimationComponent(walkFrames, 0.1f);
+            animationComponent->setFrames(walkFrames);
             animationComponent->reset();
         }
         
         // Déterminer la direction initiale
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
             movingRight = true;
+            if (spriteComponent) {
+                spriteComponent->setScale(1.0f, 1.0f); // Face à droite
+            }
         } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q)) {
             movingRight = false;
+            if (spriteComponent) {
+                spriteComponent->setScale(-1.0f, 1.0f); // Face à gauche
+            }
         }
     }
     
     void exit() override {
-        std::cout << "<<< Sortant de l'état WALK" << std::endl;
+        std::cout << "<<< Sortant de l'etat WALK" << std::endl;
     }
     
     void update(float deltaTime) override {
         if (!transform) return;
-        
+
+        spriteComponent->update(deltaTime);
+
         stateTimer += deltaTime;
         bool moving = false;
         
@@ -135,8 +145,11 @@ public:
             transform->setPosition(transform->getPosition().x + moveSpeed * deltaTime, transform->getPosition().y);
             movingRight = true;
             moving = true;
+            if (spriteComponent) {
+                spriteComponent->setScale(1.0f, 1.0f); // Face à droite
+            }
             if (static_cast<int>(stateTimer * 10) % 30 == 0) {
-                std::cout << "Déplacement vers la droite" << std::endl;
+                std::cout << "Deplacement vers la droite" << std::endl;
             }
         }
         
@@ -144,8 +157,11 @@ public:
             transform->setPosition(transform->getPosition().x - moveSpeed * deltaTime, transform->getPosition().y);
             movingRight = false;
             moving = true;
+            if (spriteComponent) {
+                spriteComponent->setScale(-1.0f, 1.0f); // Face à gauche
+            }
             if (static_cast<int>(stateTimer * 10) % 30 == 0) {
-                std::cout << "Déplacement vers la gauche" << std::endl;
+                std::cout << "Deplacement vers la gauche" << std::endl;
             }
         }
     }
@@ -193,7 +209,7 @@ public:
           jumpForce(600.0f), gravity(1200.0f), verticalVelocity(0.0f), isJumping(false), movingRight(true), stateTimer(0.0f), initialY(300.0f) {}
     
     void enter() override {
-        std::cout << ">>> Entrant dans l'état JUMP" << std::endl;
+        std::cout << ">>> Entrant dans l'etat JUMP" << std::endl;
         animationComponent = ecsManager->getComponent<AnimationComponent>(entity);
         spriteComponent = ecsManager->getComponent<SpriteComponent>(entity);
         transform = ecsManager->getComponent<Transform>(entity);
@@ -205,7 +221,7 @@ public:
         
         if (animationComponent) {
             std::vector<sf::IntRect> jumpFrames = AnimationData::getBlackWizardJumpFrames();
-            *animationComponent = AnimationComponent(jumpFrames, 0.1f);
+            animationComponent->setFrames(jumpFrames);
             animationComponent->reset();
         }
         
@@ -214,15 +230,22 @@ public:
         
         // Conserver la direction horizontale
         movingRight = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) || !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q);
+        
+        // Appliquer la direction du sprite
+        if (spriteComponent) {
+            spriteComponent->setScale(movingRight ? 1.0f : -1.0f, 1.0f);
+        }
     }
     
     void exit() override {
-        std::cout << "<<< Sortant de l'état JUMP" << std::endl;
+        std::cout << "<<< Sortant de l'etat JUMP" << std::endl;
     }
     
     void update(float deltaTime) override {
         if (!transform) return;
-        
+
+        spriteComponent->update(deltaTime);        
+
         stateTimer += deltaTime;
         
         // Appliquer la gravité
@@ -234,7 +257,7 @@ public:
         // Debug à intervalle régulier
         if (static_cast<int>(stateTimer * 10) % 30 == 0) {
             std::cout << "Position en saut: (" << transform->getPosition().x << ", " << transform->getPosition().y 
-                      << "), Vélocité: " << verticalVelocity << std::endl;
+                      << "), Velocite: " << verticalVelocity << std::endl;
         }
         
         // Vérifier si le joueur est au sol
@@ -248,10 +271,16 @@ public:
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
             transform->setPosition(transform->getPosition().x + 300.0f * deltaTime, transform->getPosition().y);
             movingRight = true;
+            if (spriteComponent) {
+                spriteComponent->setScale(1.0f, 1.0f); // Face à droite
+            }
         }
         else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q)) {
             transform->setPosition(transform->getPosition().x - 300.0f * deltaTime, transform->getPosition().y);
             movingRight = false;
+            if (spriteComponent) {
+                spriteComponent->setScale(-1.0f, 1.0f); // Face à gauche
+            }
         }
     }
     
@@ -271,9 +300,9 @@ public:
             }
         }
         
-        if (stateName == "Attack") {
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E);
-        }
+        //if (stateName == "Attack") {
+        //    return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E);
+        //}
         
         return false;
     }
@@ -299,13 +328,20 @@ public:
           attackTimer(0.0f), attackDuration(0.5f), isAttacking(false), movingRight(true) {}
     
     void enter() override {
-        std::cout << ">>> Entrant dans l'état ATTACK" << std::endl;
+        std::cout << ">>> Entrant dans l'etat ATTACK" << std::endl;
         animationComponent = ecsManager->getComponent<AnimationComponent>(entity);
         spriteComponent = ecsManager->getComponent<SpriteComponent>(entity);
         
+        // Conserver la direction du sprite
+        if (spriteComponent) {
+            // Vérifier la direction actuelle du sprite
+            sf::Vector2f scale = spriteComponent->getSprite().getScale();
+            movingRight = (scale.x > 0);
+        }
+        
         if (animationComponent) {
             std::vector<sf::IntRect> attackFrames = AnimationData::getBlackWizardAttack1Frames();
-            *animationComponent = AnimationComponent(attackFrames, 0.1f);
+            animationComponent->setFrames(attackFrames);
             animationComponent->reset();
         }
         
@@ -314,15 +350,17 @@ public:
     }
     
     void exit() override {
-        std::cout << "<<< Sortant de l'état ATTACK" << std::endl;
+        std::cout << "<<< Sortant de l'etat ATTACK" << std::endl;
     }
     
     void update(float deltaTime) override {
         attackTimer += deltaTime;
+
+        spriteComponent->update(deltaTime);
         
         if (attackTimer >= attackDuration) {
             isAttacking = false;
-            std::cout << "Fin de l'attaque après " << attackTimer << " secondes" << std::endl;
+            std::cout << "Fin de l'attaque apres " << attackTimer << " secondes" << std::endl;
         }
     }
     

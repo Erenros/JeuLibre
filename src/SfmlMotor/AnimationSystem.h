@@ -52,10 +52,10 @@ public:
         float deltaTime = timerSystem->DeltaTime();
         
         // Log toutes les 60 frames
-        if (frameCounter % 60 == 0) {
-            std::cout << "\n=== Animation Frame " << frameCounter << " ===" << std::endl;
-            std::cout << "AnimationSystem: deltaTime = " << deltaTime << std::endl;
-        }
+        //if (frameCounter % 60 == 0) {
+        //    std::cout << "\n=== Animation Frame " << frameCounter << " ===" << std::endl;
+        //    std::cout << "AnimationSystem: deltaTime = " << deltaTime << std::endl;
+        //}
 
         const std::vector<Entity*>& entities = ecsManager->getAllEntities();
         for (Entity* entity : entities) {
@@ -63,10 +63,10 @@ public:
             AnimationComponent* animComp = ecsManager->getComponent<AnimationComponent>(entity);
             if (spriteComp && animComp) {
                 sf::IntRect currentFrame = animComp->getCurrentFrame();
-                std::cout << "Entity " << entity->getName() 
-                          << " - Current frame: [" << currentFrame.position.x << ", " 
-                          << currentFrame.position.y << ", " << currentFrame.size.x 
-                          << ", " << currentFrame.size.y << "]" << std::endl;
+                //std::cout << "Entity " << entity->getName() 
+                //          << " - Current frame: [" << currentFrame.position.x << ", " 
+                //          << currentFrame.position.y << ", " << currentFrame.size.x 
+                //          << ", " << currentFrame.size.y << "]" << std::endl;
                 
                 animComp->update(deltaTime);
                 spriteComp->getSprite().setTextureRect(animComp->getCurrentFrame());

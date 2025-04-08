@@ -16,11 +16,11 @@ public:
         // Créer une texture par défaut de 1x1 pixel
         sf::Image image({1, 1}, sf::Color::White);
         defaultTexture.loadFromImage(image);
-        std::cout << "SpriteComponent créé" << std::endl;
+        std::cout << "SpriteComponent cree" << std::endl;
     }
 
     virtual ~SpriteComponent() {
-        std::cout << "SpriteComponent détruit" << std::endl;
+        std::cout << "SpriteComponent detruit" << std::endl;
     }
 
     virtual std::string GetComponentName() const override {
@@ -29,18 +29,22 @@ public:
 
     void setTexture(const sf::Texture& texture) {
         sprite.setTexture(texture);
-        std::cout << "Texture appliquée au sprite" << std::endl;
+        std::cout << "Texture appliquee au sprite" << std::endl;
     }
 
     void setPosition(float x, float y) {
         sprite.setPosition(sf::Vector2f(x, y));
     }
 
+    void setScale(float x, float y) {
+        sprite.setScale({ x, y });
+    }
+
     void setAnimation(std::shared_ptr<AnimationComponent> newAnimation) {
         animation = newAnimation;
         if (animation) {
             sprite.setTextureRect(animation->getCurrentFrame());
-            std::cout << "Animation appliquée au sprite" << std::endl;
+            std::cout << "Animation appliquee au sprite" << std::endl;
         }
     }
 

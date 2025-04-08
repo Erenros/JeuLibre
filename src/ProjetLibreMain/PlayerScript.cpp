@@ -54,19 +54,19 @@ void PlayerScript::update()
 			
 			if (static_cast<int>(debugTimer * 10) % 50 == 0) {
 				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q)) {
-					std::cout << "DEBUG: Touche Q enfoncée" << std::endl;
+					std::cout << "DEBUG: Touche Q enfoncee" << std::endl;
 				}
 				
 				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
-					std::cout << "DEBUG: Touche D enfoncée" << std::endl;
+					std::cout << "DEBUG: Touche D enfoncee" << std::endl;
 				}
 				
 				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)) {
-					std::cout << "DEBUG: Touche Espace enfoncée" << std::endl;
+					std::cout << "DEBUG: Touche Espace enfoncee" << std::endl;
 				}
 				
 				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)) {
-					std::cout << "DEBUG: Touche E enfoncée" << std::endl;
+					std::cout << "DEBUG: Touche E enfoncee" << std::endl;
 				}
 				
 				if (transform) {

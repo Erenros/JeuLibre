@@ -86,7 +86,7 @@ void TimerSystem::Tick() {
 
 	static int frameCount = 0;
 	frameCount++;
-	if (frameCount % 60 == 0) {
-		std::cout << "TimerSystem: deltaTime = " << mDeltaTime << std::endl;
-	}
+	//if (frameCount % 60 == 0) {
+	//	std::cout << "TimerSystem: deltaTime = " << mDeltaTime << std::endl;
+	//}
 }

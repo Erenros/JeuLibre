@@ -61,22 +61,20 @@ namespace AnimationData {
     inline std::vector<sf::IntRect> getBlackWizardJumpFrames() {
         std::vector<sf::IntRect> frames;
         frames.push_back(sf::IntRect(sf::Vector2i(151, 972), sf::Vector2i(72, 90))); // Cadre 1 
-        frames.push_back(sf::IntRect(sf::Vector2i(151, 972), sf::Vector2i(72, 90))); // Cadre 1 
-        frames.push_back(sf::IntRect(sf::Vector2i(266, 972), sf::Vector2i(72, 90))); // Cadre 2 
-        frames.push_back(sf::IntRect(sf::Vector2i(385, 972), sf::Vector2i(72, 90))); // Cadre 3
+        //frames.push_back(sf::IntRect(sf::Vector2i(266, 972), sf::Vector2i(72, 90))); // Cadre 2 
         frames.push_back(sf::IntRect(sf::Vector2i(385, 972), sf::Vector2i(72, 90))); // Cadre 3
         frames.push_back(sf::IntRect(sf::Vector2i(506, 957), sf::Vector2i(72, 90))); // Cadre 4
-        frames.push_back(sf::IntRect(sf::Vector2i(506, 957), sf::Vector2i(72, 90))); // Cadre 4
         frames.push_back(sf::IntRect(sf::Vector2i(621, 950), sf::Vector2i(72, 90))); // Cadre 5
         frames.push_back(sf::IntRect(sf::Vector2i(621, 950), sf::Vector2i(72, 90))); // Cadre 5
-        frames.push_back(sf::IntRect(sf::Vector2i(621, 950), sf::Vector2i(72, 90))); // Cadre 5
+        frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
+        frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
+        frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
+        frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
         frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
         frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
         frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
         frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
         frames.push_back(sf::IntRect(sf::Vector2i(853, 970), sf::Vector2i(75, 90))); // Cadre 7
-        frames.push_back(sf::IntRect(sf::Vector2i(853, 970), sf::Vector2i(75, 90))); // Cadre 7
-        frames.push_back(sf::IntRect(sf::Vector2i(963, 970), sf::Vector2i(75, 90))); // Cadre 8
         frames.push_back(sf::IntRect(sf::Vector2i(963, 970), sf::Vector2i(75, 90))); // Cadre 8
         return frames;
     }

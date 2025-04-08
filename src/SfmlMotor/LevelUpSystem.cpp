@@ -6,7 +6,7 @@ LevelUpSystem::LevelUpSystem() {}
 LevelUpSystem::~LevelUpSystem() {}
 
 void LevelUpSystem::start() {
-    std::cout << "LevelUpSystem démarré." << std::endl;
+    std::cout << "LevelUpSystem demarre." << std::endl;
     for (auto entity : entities) {
         levels[entity->getId()] = 1;
     }
@@ -28,7 +28,7 @@ void LevelUpSystem::update() {
             while (currentXP >= threshold) {
                 currentXP -= threshold;
                 currentLevel++;
-                std::cout << "Entity " << id << " a monté au niveau " << currentLevel << " !" << std::endl;
+                std::cout << "Entity " << id << " a monte au niveau " << currentLevel << " !" << std::endl;
                 threshold = calculateThreshold(currentLevel);
             }
             levels[id] = currentLevel;
