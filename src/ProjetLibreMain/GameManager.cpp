@@ -245,9 +245,11 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     if (player) {
         auto transform = gameManager->getComponent<Transform>(player);
         auto spriteComp = gameManager->getComponent<SpriteComponent>(player);
+		auto colliderComp = gameManager->getComponent<ColliderComponent>(player);
         
-        if (transform && spriteComp) {
+        if (transform && spriteComp && colliderComp) {
             spriteComp->setPosition(transform->getPosition().x, transform->getPosition().y);
+            colliderComp->updateFromSprite(spriteComp->getSprite());
         }
     }
 
@@ -366,6 +368,15 @@ Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
 
     auto hellstageCollider = ecsManager->addComponent<ColliderComponent>(hellstage);
     hellstageCollider->setCollisionMode(CollisionMode::ColorBased);
+
+    hellstageCollider->updateFromSprite(hellstageSprite->getSprite());
+
+    std::vector<sf::Color> allowedColors = { sf::Color::Blue };
+
+    if (!hellstageCollider->loadColorCollisionDataFromTexture(hellStageTexture, allowedColors))
+    {
+        std::cerr << "Erreur : Impossible de charger les données de collision pour le HellStage." << std::endl;
+    }
 
     HellStageScript* stageScript = ecsManager->addScript<HellStageScript>(hellstage);
     stageScript->start();
