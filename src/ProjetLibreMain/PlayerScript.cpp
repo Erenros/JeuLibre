@@ -11,7 +11,7 @@
 #include "AnimationData.h"
 
 PlayerScript::PlayerScript() : transform(nullptr), movingRight(true), verticalSpeed(0.0f), onGround(true), isDead(false),
-isRunning(false), attackCooldown(0.0f), attackRange(2.0f), attackDamage(10), jumpRequested(false) {
+isRunning(false), attackCooldown(0.0f), attackRange(2.0f), attackDamage(10), jumpRequested(false), experienceGained(0) {
 }
 
 void PlayerScript::start()
@@ -69,10 +69,10 @@ void PlayerScript::update()
 					std::cout << "DEBUG: Touche E enfoncee" << std::endl;
 				}
 				
-				if (transform) {
-					std::cout << "DEBUG: Position du joueur: (" << transform->getPosition().x 
-							  << ", " << transform->getPosition().y << ")" << std::endl;
-				}
+				//if (transform) {
+				//	std::cout << "DEBUG: Position du joueur: (" << transform->getPosition().x 
+				//			  << ", " << transform->getPosition().y << ")" << std::endl;
+				//}
 			}
 		}
 	}
@@ -108,4 +108,59 @@ void PlayerScript::die()
 	isDead = true;
 	std::cout << "The player is dead!" << std::endl;
 	// Ajouter la logique de mort du joueur
+}
+
+// Implémentation des méthodes du système de niveau
+void PlayerScript::gainExperience(int exp)
+{
+    if (stats) {
+        stats->addExperience(exp);
+        experienceGained += exp;
+        
+        // Afficher un message de gain d'expérience
+        std::cout << "Expérience gagnée: " << exp << " (Total: " << experienceGained << ")" << std::endl;
+    }
+}
+
+int PlayerScript::getLevel() const
+{
+    return stats ? stats->getLevel() : 1;
+}
+
+int PlayerScript::getExperience() const
+{
+    return stats ? stats->getExperience() : 0;
+}
+
+int PlayerScript::getExperienceToNextLevel() const
+{
+    return stats ? stats->getExperienceToNextLevel() : 100;
+}
+
+int PlayerScript::getMaxHealth() const
+{
+    return stats ? stats->getMaxHealth() : 100;
+}
+
+int PlayerScript::getCurrentHealth() const
+{
+    return stats ? stats->getCurrentHealth() : 100;
+}
+
+int PlayerScript::getAttack() const
+{
+    return stats ? stats->getAttack() : 10;
+}
+
+int PlayerScript::getDefense() const
+{
+    return stats ? stats->getDefense() : 5;
+}
+
+void PlayerScript::heal(int amount)
+{
+    if (stats) {
+        stats->heal(amount);
+        std::cout << "Soin reçu: " << amount << " (Santé actuelle: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << ")" << std::endl;
+    }
 }

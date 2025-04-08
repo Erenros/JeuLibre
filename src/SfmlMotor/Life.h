@@ -3,7 +3,7 @@
 
 class Life : public Stats {
 private:
-    int value;
+    int value; // Garder cette variable pour la compatibilité avec le code existant
 
 public:
     Life(int value);
@@ -13,4 +13,7 @@ public:
     void takeDamage(int damage) override;
 
     std::string GetComponentName() const override;
+    
+    // Méthode pour soigner le joueur
+    void heal(int amount);
 };

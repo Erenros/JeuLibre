@@ -5,10 +5,14 @@
 #include "InputSystem.h"
 #include "StateMachineSystem.h"
 #include <iostream>
+#include <sstream>
+#include <iomanip>
 
 
 GameManager::GameManager()
-	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager())
+	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), showStatsWindow(false),
+	  statsText(nullptr), levelText(nullptr), expText(nullptr), healthText(nullptr), 
+	  attackText(nullptr), defenseText(nullptr), playerStatsSprite(nullptr)
 {
 	// Charger les textures
 	if (!slimeTexture.loadFromFile(AnimationData::getSlimeSpritePath())) {
@@ -23,16 +27,92 @@ GameManager::~GameManager() {
 	delete mCollider;
 	delete mCollider2;
 	delete gameManager;
+	delete statsText;
+	delete levelText;
+	delete expText;
+	delete healthText;
+	delete attackText;
+	delete defenseText;
+	delete playerStatsSprite;
 
 	mCollider = nullptr;
 	mCollider2 = nullptr;
 	gameManager = nullptr;
+	statsText = nullptr;
+	levelText = nullptr;
+	expText = nullptr;
+	healthText = nullptr;
+	attackText = nullptr;
+	defenseText = nullptr;
+	playerStatsSprite = nullptr;
 }
 
 void GameManager::OnInit() {
 	window.create(sf::VideoMode({ 1200, 720 }), "My window");
 	mTimer.Reset();
 	mTimer.Start();
+
+	// Charger la police pour les textes
+	if (!mFont.openFromFile("arial.ttf")) {
+		std::cerr << "Erreur: Impossible de charger la police" << std::endl;
+	}
+
+	// Initialiser la fenêtre de statistiques
+	statsBackground.setSize(sf::Vector2f(400, 500));
+	statsBackground.setPosition({ 400, 110 });
+	statsBackground.setFillColor(sf::Color(0, 0, 0, 230));
+	statsBackground.setOutlineColor(sf::Color::White);
+	statsBackground.setOutlineThickness(2);
+
+	expBarBackground.setSize(sf::Vector2f(300, 20));
+	expBarBackground.setPosition({ 450, 350 });
+	expBarBackground.setFillColor(sf::Color(50, 50, 50));
+
+	expBarFill.setSize(sf::Vector2f(0, 20));
+	expBarFill.setPosition({ 450, 350 });
+	expBarFill.setFillColor(sf::Color(0, 255, 0));
+
+	// Initialiser les textes
+	levelText = new sf::Text(mFont);
+	levelText->setString("Niveau: 1");
+	levelText->setFont(mFont);
+	levelText->setCharacterSize(24);
+	levelText->setFillColor(sf::Color::White);
+	levelText->setPosition({ 450, 300 });
+
+	expText = new sf::Text(mFont);
+	expText->setString("Expérience: 0/100");
+	expText->setFont(mFont);
+	expText->setCharacterSize(18);
+	expText->setFillColor(sf::Color::White);
+	expText->setPosition({ 450, 380 });
+
+	healthText = new sf::Text(mFont);
+	healthText->setString("Santé: 100/100");
+	healthText->setFont(mFont);
+	healthText->setCharacterSize(18);
+	healthText->setFillColor(sf::Color::White);
+	healthText->setPosition({ 450, 420 });
+
+	attackText = new sf::Text(mFont);
+	attackText->setString("Attaque: 10");
+	attackText->setFont(mFont);
+	attackText->setCharacterSize(18);
+	attackText->setFillColor(sf::Color::White);
+	attackText->setPosition({ 450, 450 });
+
+	defenseText = new sf::Text(mFont);
+	defenseText->setString("Défense: 5");
+	defenseText->setFont(mFont);
+	defenseText->setCharacterSize(18);
+	defenseText->setFillColor(sf::Color::White);
+	defenseText->setPosition({ 450, 480 });
+
+	// Initialiser le sprite du joueur pour la fenêtre de stats
+	playerStatsTexture = blackWizardTexture;
+	playerStatsSprite = new sf::Sprite(playerStatsTexture);
+	playerStatsSprite->setPosition({ 550, 150 });
+	playerStatsSprite->setScale({ 2.0f, 2.0f });
 
 	std::cout << "=== Chargement des textures ===" << std::endl;
 
@@ -204,16 +284,16 @@ void GameManager::Run() {
 
 		// Debug - Afficher l'état actuel du joueur (mais uniquement toutes les 30 frames)
 		frameCount++;
-		if (player && frameCount % 30 == 0) {
-			auto stateMachine = gameManager->getComponent<StateMachineComponent>(player);
-			if (stateMachine) {
-				std::string currentState = stateMachine->getCurrentStateName();
-				if (!currentState.empty() && currentState != lastState) {
-					std::cout << "etat actuel: " << currentState << std::endl;
-					lastState = currentState;
-				}
-			}
-		}
+		//if (player && frameCount % 30 == 0) {
+		//	auto stateMachine = gameManager->getComponent<StateMachineComponent>(player);
+		//	if (stateMachine) {
+		//		std::string currentState = stateMachine->getCurrentStateName();
+		//		if (!currentState.empty() && currentState != lastState) {
+		//			std::cout << "etat actuel: " << currentState << std::endl;
+		//			lastState = currentState;
+		//		}
+		//	}
+		//}
 
 		// Mise à jour avec le deltaTime correct
 	    // std::cout << "DeltaTime: " << deltaTime << std::endl;
@@ -253,6 +333,42 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 
 		if (transform && spriteComp) {
 			spriteComp->setPosition(transform->getPosition().x, transform->getPosition().y);
+		}
+		
+		// Test du système de niveau avec la touche L
+		static bool lKeyPressed = false;
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::L)) {
+			if (!lKeyPressed) {
+				lKeyPressed = true;
+				
+				// Récupérer le script du joueur
+				auto playerScript = gameManager->getScript<PlayerScript>(player);
+				if (playerScript) {
+					// Ajouter de l'expérience pour tester le système de niveau
+					playerScript->gainExperience(50);
+					
+					// Afficher les statistiques actuelles
+					std::cout << "Statistiques actuelles du joueur:" << std::endl;
+					std::cout << "Niveau: " << playerScript->getLevel() << std::endl;
+					std::cout << "Expérience: " << playerScript->getExperience() << "/" << playerScript->getExperienceToNextLevel() << std::endl;
+					std::cout << "Santé: " << playerScript->getCurrentHealth() << "/" << playerScript->getMaxHealth() << std::endl;
+					std::cout << "Attaque: " << playerScript->getAttack() << std::endl;
+					std::cout << "Défense: " << playerScript->getDefense() << std::endl;
+				}
+			}
+		} else {
+			lKeyPressed = false;
+		}
+		
+		// Toggle de la fenêtre de statistiques avec la touche P
+		static bool pKeyPressed = false;
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::P)) {
+			if (!pKeyPressed) {
+				pKeyPressed = true;
+				ToggleStatsWindow();
+			}
+		} else {
+			pKeyPressed = false;
 		}
 	}
 
@@ -303,8 +419,90 @@ void GameManager::Draw(const TimerSystem& gt) {
 	rect2.setOutlineColor(sf::Color::Green);
 	rect2.setOutlineThickness(1.f);
 	window.draw(rect2);
+	
+	// Dessiner la fenêtre de statistiques si elle est active
+	if (showStatsWindow && player) {
+		DrawStatsWindow();
+	}
 
 	window.display();
+}
+
+void GameManager::ToggleStatsWindow() {
+	showStatsWindow = !showStatsWindow;
+	
+	if (showStatsWindow) {
+		std::cout << "Fenêtre de statistiques ouverte" << std::endl;
+	} else {
+		std::cout << "Fenêtre de statistiques fermée" << std::endl;
+	}
+}
+
+void GameManager::DrawStatsWindow() {
+	// Dessiner le fond de la fenêtre
+	window.draw(statsBackground);
+	
+	// Dessiner le sprite du joueur en animation idle
+	// Utiliser l'animation idle du Black Wizard
+	std::vector<sf::IntRect> idleFrames = AnimationData::getBlackWizardIdleFrames();
+	if (!idleFrames.empty()) {
+		static int currentFrame = 0;
+		static float frameTimer = 0.0f;
+		frameTimer += mTimer.DeltaTime();
+		
+		if (frameTimer >= 0.1f) {
+			frameTimer = 0.0f;
+			currentFrame = (currentFrame + 1) % idleFrames.size();
+		}
+		
+		playerStatsSprite->setTextureRect(idleFrames[currentFrame]);
+	}
+	
+	window.draw(*playerStatsSprite);
+	
+	// Récupérer les statistiques du joueur
+	auto playerScript = gameManager->getScript<PlayerScript>(player);
+	if (playerScript) {
+		// Mettre à jour les textes avec les statistiques actuelles
+		std::stringstream ss;
+		
+		// Niveau
+		ss << "Niveau: " << playerScript->getLevel();
+		levelText->setString(ss.str());
+		
+		// Expérience
+		ss.str("");
+		ss << "Expérience: " << playerScript->getExperience() << "/" << playerScript->getExperienceToNextLevel();
+		expText->setString(ss.str());
+		
+		// Barre d'expérience
+		float expPercentage = static_cast<float>(playerScript->getExperience()) / playerScript->getExperienceToNextLevel();
+		expBarFill.setSize(sf::Vector2f(300 * expPercentage, 20));
+		
+		// Santé
+		ss.str("");
+		ss << "Santé: " << playerScript->getCurrentHealth() << "/" << playerScript->getMaxHealth();
+		healthText->setString(ss.str());
+		
+		// Attaque
+		ss.str("");
+		ss << "Attaque: " << playerScript->getAttack();
+		attackText->setString(ss.str());
+		
+		// Défense
+		ss.str("");
+		ss << "Défense: " << playerScript->getDefense();
+		defenseText->setString(ss.str());
+		
+		// Dessiner les éléments
+		window.draw(expBarBackground);
+		window.draw(expBarFill);
+		window.draw(*levelText);
+		window.draw(*expText);
+		window.draw(*healthText);
+		window.draw(*attackText);
+		window.draw(*defenseText);
+	}
 }
 
 Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
@@ -330,8 +528,16 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	auto playerAnimation = ecsManager->addComponent<AnimationComponent>(player, idleFrames, 0.1f);
 	playerSprite->setAnimation(std::shared_ptr<AnimationComponent>(playerAnimation, [](AnimationComponent*) {}));
 
-	// Ajouter les statistiques du joueur
+	// Ajouter les statistiques du joueur avec le système de niveau
 	auto playerStats = ecsManager->addComponent<Life>(player, 100);
+	
+	// Afficher les statistiques initiales du joueur
+	std::cout << "Statistiques initiales du joueur:" << std::endl;
+	std::cout << "Niveau: " << playerStats->getLevel() << std::endl;
+	std::cout << "Expérience: " << playerStats->getExperience() << "/" << playerStats->getExperienceToNextLevel() << std::endl;
+	std::cout << "Santé: " << playerStats->getCurrentHealth() << "/" << playerStats->getMaxHealth() << std::endl;
+	std::cout << "Attaque: " << playerStats->getAttack() << std::endl;
+	std::cout << "Défense: " << playerStats->getDefense() << std::endl;
 
 	// Ajouter le collider
 	auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);

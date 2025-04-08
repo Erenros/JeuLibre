@@ -23,6 +23,7 @@ private:
     float attackCooldown;
     float attackRange;
     int attackDamage;
+    int experienceGained;
 
 public:
     PlayerScript();
@@ -32,4 +33,15 @@ public:
     void attack();
     void takeDamage(int damage);
     void die();
+    
+    // Méthodes pour le système de niveau
+    void gainExperience(int exp);
+    int getLevel() const;
+    int getExperience() const;
+    int getExperienceToNextLevel() const;
+    int getMaxHealth() const;
+    int getCurrentHealth() const;
+    int getAttack() const;
+    int getDefense() const;
+    void heal(int amount);
 };

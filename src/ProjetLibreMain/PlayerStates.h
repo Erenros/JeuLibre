@@ -137,9 +137,9 @@ public:
         bool moving = false;
         
         // Debug à intervalle régulier
-        if (static_cast<int>(stateTimer * 10) % 30 == 0) {
-            std::cout << "Position actuelle: (" << transform->getPosition().x << ", " << transform->getPosition().y << ")" << std::endl;
-        }
+        //if (static_cast<int>(stateTimer * 10) % 30 == 0) {
+        //    std::cout << "Position actuelle: (" << transform->getPosition().x << ", " << transform->getPosition().y << ")" << std::endl;
+        //}
         
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
             transform->setPosition(transform->getPosition().x + moveSpeed * deltaTime, transform->getPosition().y);
@@ -255,16 +255,16 @@ public:
         transform->setPosition(transform->getPosition().x, transform->getPosition().y - verticalVelocity * deltaTime);
         
         // Debug à intervalle régulier
-        if (static_cast<int>(stateTimer * 10) % 30 == 0) {
-            std::cout << "Position en saut: (" << transform->getPosition().x << ", " << transform->getPosition().y 
-                      << "), Velocite: " << verticalVelocity << std::endl;
-        }
+        //if (static_cast<int>(stateTimer * 10) % 30 == 0) {
+        //    std::cout << "Position en saut: (" << transform->getPosition().x << ", " << transform->getPosition().y 
+        //              << "), Velocite: " << verticalVelocity << std::endl;
+        //}
         
         // Vérifier si le joueur est au sol
         if (transform->getPosition().y >= initialY) {
             transform->setPosition(transform->getPosition().x, initialY);
             isJumping = false;
-            std::cout << "Atterrissage au sol à la position Y: " << initialY << std::endl;
+            //std::cout << "Atterrissage au sol à la position Y: " << initialY << std::endl;
         }
 
         // Permettre le mouvement horizontal pendant le saut
@@ -360,7 +360,7 @@ public:
         
         if (attackTimer >= attackDuration) {
             isAttacking = false;
-            std::cout << "Fin de l'attaque apres " << attackTimer << " secondes" << std::endl;
+            //std::cout << "Fin de l'attaque apres " << attackTimer << " secondes" << std::endl;
         }
     }
     

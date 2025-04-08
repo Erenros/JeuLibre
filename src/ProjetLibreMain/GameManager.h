@@ -32,6 +32,8 @@ private:
     void OnUpdate(const TimerSystem& gt);
     void OnRender();
     void Draw(const TimerSystem& gt);
+    void DrawStatsWindow();
+    void ToggleStatsWindow();
 
     TimerSystem mTimer;
     SpriteComponent SpComp;
@@ -55,4 +57,18 @@ private:
 
     sf::RenderWindow window;
     sf::Font mFont;
+    
+    // Variables pour la fenêtre de statistiques
+    bool showStatsWindow;
+    sf::RectangleShape statsBackground;
+    sf::RectangleShape expBarBackground;
+    sf::RectangleShape expBarFill;
+    sf::Text* statsText;
+    sf::Text* levelText;
+    sf::Text* expText;
+    sf::Text* healthText;
+    sf::Text* attackText;
+    sf::Text* defenseText;
+    sf::Sprite* playerStatsSprite;
+    sf::Texture playerStatsTexture;
 };
