@@ -2,45 +2,49 @@
 #include "Component.h"
 #include <SFML/Graphics.hpp>
 #include <string>
+#include <vector>
+#include <iostream>
+
+enum class CollisionMode {
+    AABB,
+    ColorBased
+};
 
 class ColliderComponent : public Component {
 private:
     sf::FloatRect boundingBox;
+    CollisionMode mode;
+
+    sf::Image collisionImage;
+    std::vector<sf::Color> allowedColors;
+    bool colorDataLoaded;
 
 public:
-    // Constructeur par défaut
-    ColliderComponent() : boundingBox() {
-        boundingBox.position = { 0.f, 0.f };
-        boundingBox.size = { 1.f, 1.f };
-    }
-    
-    // Constructeur avec paramètres
-    inline ColliderComponent(float x, float y, float width, float height) : boundingBox() {
-        boundingBox.position = { x, y };
-        boundingBox.size = { width, height };
-    }
+    sf::Vector2f position;
+    sf::Vector2f size;
 
-    inline virtual ~ColliderComponent() = default;
+    ColliderComponent();
+    ColliderComponent(float x, float y, float width, float height);
+    virtual ~ColliderComponent() = default;
 
-    inline virtual std::string GetComponentName() const override {
-        return "ColliderComponent";
-    }
+    virtual std::string GetComponentName() const override;
 
-    inline void setPosition(float x, float y) {
-        boundingBox.position = { x, y };
-    }
+    void setPosition(float x, float y);
+    void updateFromSprite(const sf::Sprite& sprite);
 
-    inline const sf::FloatRect& getBoundingBox() const {
-        return boundingBox;
-    }
+    sf::Vector2f getPosition() const;
+    sf::Vector2f getSize() const;
 
-    inline bool isCollidingWith(const ColliderComponent& other) const {
-        const sf::FloatRect& a = boundingBox;
-        const sf::FloatRect& b = other.getBoundingBox();
+    void setBoundingBox(const sf::FloatRect& rect);
+    const sf::FloatRect& getBoundingBox() const;
 
-        return (a.position.x < b.position.x + b.size.x &&
-            a.position.x + a.size.x > b.position.x &&
-            a.position.y < b.position.y + b.size.y &&
-            a.position.y + a.size.y > b.position.y);
-    }
+    void setCollisionMode(CollisionMode newMode);
+
+    bool loadColorCollisionDataFromTexture(const sf::Texture& texture, const std::vector<sf::Color>& colors);
+
+    bool isCollidingWith(const ColliderComponent& other) const;
+
+private:
+    bool aabbIntersects(const sf::FloatRect& a, const sf::FloatRect& b) const;
+    bool isCollidingWithColor(const sf::FloatRect& targetRect) const;
 };

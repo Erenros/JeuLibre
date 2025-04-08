@@ -7,6 +7,4 @@ int main()
 {
 	GameManager gameManager;
 	gameManager.Run();
-
-
 }
