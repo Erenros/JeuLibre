@@ -68,7 +68,7 @@ void GameManager::OnInit() {
     std::cout << "Position Black Wizard Attack: " << SpComp5.getSprite().getPosition().x << ", " << SpComp5.getSprite().getPosition().y << std::endl;
 
     std::cout << "Application de la texture du Hell Stage..." << std::endl;
-    HellStage.setTexture(hellStageTexture);
+    HellStage.setTexture(hellStageTexture, true);
     HellStage.setPosition(0.f, 0.f);
     std::cout << "Position Hell Stage: " << HellStage.getSprite().getPosition().x << ", " << HellStage.getSprite().getPosition().y << std::endl;
 
@@ -102,7 +102,7 @@ void GameManager::SetupECS()
 
     // Créer les entités
     Entity* player = CreatePlayer(gameManager);
-    Entity* hellstage = CreatePlayer(gameManager);
+    Entity* hellstage = CreateHellStage(gameManager);
 
     // Démarrer les systèmes
     timerSystem->start();
@@ -174,9 +174,6 @@ void GameManager::OnRender() {
 void GameManager::Run() {
     OnInit();
 
-    // Les textures sont déjà chargées dans le constructeur
-    // Les positions sont déjà définies dans OnInit()
-
     sf::FloatRect bounds = SpComp.getSprite().getGlobalBounds();
     mCollider = new ColliderComponent(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y);
     mCollider2 = new ColliderComponent(400.f, 200.f, bounds.size.x, bounds.size.y);
@@ -187,23 +184,18 @@ void GameManager::Run() {
     sf::Clock clock;
     float deltaTime = 0.0f;
 
-    // Démarrer le TimerSystem
     mTimer.Start();
 
 
     while (window.isOpen()) {
-        // Calculer le deltaTime
         deltaTime = clock.restart().asSeconds();
         
-        // Mettre à jour le TimerSystem avec le deltaTime
         mTimer.Tick();
 
-        // Gestion des événements
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>())
                 window.close();
             
-            // Transmettre l'événement au script du joueur
             if (player) {
                 auto playerScript = gameManager->getScript<PlayerScript>(player);
                 if (playerScript) {
@@ -212,7 +204,6 @@ void GameManager::Run() {
             }
         }
 
-        // Debug - Afficher l'état actuel du joueur (mais uniquement toutes les 30 frames)
         frameCount++;
         if (player && frameCount % 30 == 0) {
             auto stateMachine = gameManager->getComponent<StateMachineComponent>(player);
@@ -225,13 +216,11 @@ void GameManager::Run() {
             }
         }
 
-        // Mise à jour avec le deltaTime correct
         std::cout << "DeltaTime: " << deltaTime << std::endl;
         OnUpdate(mTimer);
         Draw(mTimer);
 
-        // Petite pause pour éviter une utilisation CPU excessive
-        sf::sleep(sf::milliseconds(16)); // ~60 FPS
+        sf::sleep(sf::milliseconds(16));
     }
 }
 
@@ -239,24 +228,20 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     static int frameCount = 0;
     frameCount++;
     
-    // Mise à jour du TimerSystem
     if (auto timerSystem = gameManager->getSystem<TimerSystem>()) {
         timerSystem->Tick();
     }
 
-    // Mise à jour des animations
     SpComp.update(gt.DeltaTime());
     SpComp2.update(gt.DeltaTime());
     SpComp3.update(gt.DeltaTime());
     SpComp4.update(gt.DeltaTime());
     SpComp5.update(gt.DeltaTime());
 
-    // Mise à jour du système ECS (qui inclut maintenant l'AnimationSystem)
     if (gameManager) {
         gameManager->update();
     }
 
-    // Synchroniser la position du sprite avec le Transform pour le joueur
     if (player) {
         auto transform = gameManager->getComponent<Transform>(player);
         auto spriteComp = gameManager->getComponent<SpriteComponent>(player);
@@ -266,6 +251,14 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
         }
     }
 
+	if (hellstage) {
+		auto hellStageTransform = gameManager->getComponent<Transform>(hellstage);
+		auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);
+
+		if (hellStageTransform && hellStageSprite) {
+			hellStageSprite->setPosition(hellStageTransform->getPosition().x, hellStageTransform->getPosition().y);
+		}
+	}
     // Mise à jour des collisions
     sf::Vector2f pos = SpComp.getSprite().getPosition();
     mCollider->setPosition(pos.x, pos.y);
@@ -280,13 +273,19 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 void GameManager::Draw(const TimerSystem& gt) {
     window.clear(sf::Color::Blue); 
 
+    if (hellstage) {
+        auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);
+        if (hellStageSprite) {
+            window.draw(hellStageSprite->getSprite());
+        }
+    }
+
     // Dessin des sprites
     window.draw(SpComp.getSprite());
     window.draw(SpComp2.getSprite());
     window.draw(SpComp3.getSprite());
     window.draw(SpComp4.getSprite());
     window.draw(SpComp5.getSprite());
-    window.draw(HellStage.getSprite());
 
     // Dessin du joueur
     if (player) {
@@ -323,32 +322,25 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
     std::cout << "Creating Player..." << std::endl;
     player = ecsManager->createEntity("Player");
 
-    // Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
     float initialPosX = 600.0f;
     float initialPosY = 300.0f;
 
-    // Ajouter le composant de transformation
     auto playerTransform = ecsManager->addComponent<Transform>(player);
     playerTransform->setPosition(initialPosX, initialPosY);
 
-    // Ajouter le composant de sprite
     auto playerSprite = ecsManager->addComponent<SpriteComponent>(player);
     playerSprite->setTexture(blackWizardTexture);
     playerSprite->setPosition(initialPosX, initialPosY);
 
-    // Ajouter le composant d'animation avec l'animation idle par défaut
     std::vector<sf::IntRect> idleFrames = AnimationData::getBlackWizardIdleFrames();
     auto playerAnimation = ecsManager->addComponent<AnimationComponent>(player, idleFrames, 0.1f);
     playerSprite->setAnimation(std::shared_ptr<AnimationComponent>(playerAnimation, [](AnimationComponent*) {}));
 
-    // Ajouter les statistiques du joueur
     auto playerStats = ecsManager->addComponent<Life>(player, 100);
 
-    // Ajouter le collider
     auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
     playerCollider->setCollisionMode(CollisionMode::AABB);
 
-    // Ajouter le script du joueur qui gère la machine à états
     PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
 
     std::cout << "Player created successfully" << std::endl;
@@ -360,27 +352,21 @@ Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
     std::cout << "Creating HellStage..." << std::endl;
     hellstage = ecsManager->createEntity("HellStage");
 
-    // Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
-    float initialPosX = 600.0f;
-    float initialPosY = 300.0f;
+    float initialPosX = 0.0f;
+    float initialPosY = -350.0f;
 
-    // Ajouter le composant de transformation
     auto hellstageTransform = ecsManager->addComponent<Transform>(hellstage);
     hellstageTransform->setPosition(initialPosX, initialPosY);
 
-    // Ajouter le composant de sprite
     auto hellstageSprite = ecsManager->addComponent<SpriteComponent>(hellstage);
-    hellstageSprite->setTexture(blackWizardTexture);
+    hellstageSprite->setTexture(hellStageTexture, true);
     hellstageSprite->setPosition(initialPosX, initialPosY);
 
-    // Ajouter les statistiques du joueur
-    auto hellstageStats = ecsManager->addComponent<Life>(hellstage, 100);
+    //sf::Vector2u textureSize = hellStageTexture.getSize();
 
-    // Ajouter le collider
     auto hellstageCollider = ecsManager->addComponent<ColliderComponent>(hellstage);
-    hellstageCollider->setCollisionMode(CollisionMode::AABB);
+    hellstageCollider->setCollisionMode(CollisionMode::ColorBased);
 
-    // Ajouter le script du joueur qui gère la machine à états
     HellStageScript* stageScript = ecsManager->addScript<HellStageScript>(hellstage);
     stageScript->start();
 

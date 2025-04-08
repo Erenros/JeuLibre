@@ -27,8 +27,8 @@ public:
         return "SpriteComponent";
     }
 
-    void setTexture(const sf::Texture& texture) {
-        sprite.setTexture(texture);
+    void setTexture(const sf::Texture& texture, bool mustChangeRect = false) {
+        sprite.setTexture(texture, mustChangeRect);
         std::cout << "Texture appliquée au sprite" << std::endl;
     }
 

@@ -44,6 +44,10 @@ public:
 
     inline sf::Vector2f getSize() const { return size; }
 
+    inline void setBoundingBox(const sf::FloatRect& rect) {
+        boundingBox = rect;
+    }
+
     inline const sf::FloatRect& getBoundingBox() const {
         return boundingBox;
     }
