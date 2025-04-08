@@ -21,10 +21,6 @@ GameManager::GameManager()
 	if (!blackWizardTexture.loadFromFile(AnimationData::getBlackWizardSpritePath())) {
 		std::cerr << "Erreur: Impossible de charger la texture du Black Wizard" << std::endl;
 	}
-
-	if (!hellStageTexture.loadFromFile(AnimationData::getLevelSprite())) {
-		std::cerr << "Erreur: Impossible de charger la texture du HellStage" << std::endl;
-	}
 }
 
 GameManager::~GameManager() {
@@ -142,11 +138,6 @@ void GameManager::OnInit() {
 	SpComp5.setPosition(900.f, 100.f);
 	std::cout << "Position Black Wizard Attack: " << SpComp5.getSprite().getPosition().x << ", " << SpComp5.getSprite().getPosition().y << std::endl;
 
-	std::cout << "Application de la texture du Hell Stage..." << std::endl;
-	HellStage.setTexture(hellStageTexture, true);
-	HellStage.setPosition(0.f, 0.f);
-	std::cout << "Position Hell Stage: " << HellStage.getSprite().getPosition().x << ", " << HellStage.getSprite().getPosition().y << std::endl;
-
 	// Puis charger les animations
 	std::cout << "\n=== Configuration des animations ===" << std::endl;
 	LoadAnimationFrame();
@@ -177,7 +168,6 @@ void GameManager::SetupECS()
 
 	// Créer les entités
 	Entity* player = CreatePlayer(gameManager);
-	Entity* hellstage = CreateHellStage(gameManager);
 
 	// Démarrer les systèmes
 	timerSystem->start();
@@ -377,15 +367,6 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 		}
 	}
 
-	if (hellstage) {
-		auto hellStageTransform = gameManager->getComponent<Transform>(hellstage);
-		auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);
-
-		if (hellStageTransform && hellStageSprite) {
-			hellStageSprite->setPosition(hellStageTransform->getPosition().x, hellStageTransform->getPosition().y);
-		}
-	}
-
 	// Mise à jour des collisions
 	sf::Vector2f pos = SpComp.getSprite().getPosition();
 	mCollider->setPosition(pos.x, pos.y);
@@ -399,13 +380,6 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 
 void GameManager::Draw(const TimerSystem& gt) {
 	window.clear(sf::Color::Blue);
-
-	if (hellstage) {
-		auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);
-		if (hellStageSprite) {
-			window.draw(hellStageSprite->getSprite());
-		}
-	}
 
 	// Dessin des sprites
 	window.draw(SpComp.getSprite());
@@ -453,9 +427,9 @@ void GameManager::ToggleStatsWindow() {
 	showStatsWindow = !showStatsWindow;
 	
 	if (showStatsWindow) {
-		std::cout << "Fenêtre de statistiques ouverte" << std::endl;
+		std::cout << "Fenetre de statistiques ouverte" << std::endl;
 	} else {
-		std::cout << "Fenêtre de statistiques fermée" << std::endl;
+		std::cout << "Fenetre de statistiques fermee" << std::endl;
 	}
 }
 
@@ -533,7 +507,7 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 
 	// Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
 	float initialPosX = 600.0f;
-	float initialPosY = 405.0f;
+	float initialPosY = 300.0f;
 
 	// Ajouter le composant de transformation
 	auto playerTransform = ecsManager->addComponent<Transform>(player);
@@ -555,10 +529,10 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	// Afficher les statistiques initiales du joueur
 	std::cout << "Statistiques initiales du joueur:" << std::endl;
 	std::cout << "Niveau: " << playerStats->getLevel() << std::endl;
-	std::cout << "Expérience: " << playerStats->getExperience() << "/" << playerStats->getExperienceToNextLevel() << std::endl;
-	std::cout << "Santé: " << playerStats->getCurrentHealth() << "/" << playerStats->getMaxHealth() << std::endl;
-	std::cout << "Attaque: " << playerStats->getAttack() << std::endl;
-	std::cout << "Défense: " << playerStats->getDefense() << std::endl;
+	std::cout << "Exp: " << playerStats->getExperience() << "/" << playerStats->getExperienceToNextLevel() << std::endl;
+	std::cout << "HP: " << playerStats->getCurrentHealth() << "/" << playerStats->getMaxHealth() << std::endl;
+	std::cout << "Att: " << playerStats->getAttack() << std::endl;
+	std::cout << "Def: " << playerStats->getDefense() << std::endl;
 
 	// Ajouter le collider
 	auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
@@ -570,38 +544,3 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	return player;
 }
 
-Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
-{
-	std::cout << "Creating HellStage..." << std::endl;
-	hellstage = ecsManager->createEntity("HellStage");
-
-	float initialPosX = 0.0f;
-	float initialPosY = -350.0f;
-
-	auto hellstageTransform = ecsManager->addComponent<Transform>(hellstage);
-	hellstageTransform->setPosition(initialPosX, initialPosY);
-
-	auto hellstageSprite = ecsManager->addComponent<SpriteComponent>(hellstage);
-	hellstageSprite->setTexture(hellStageTexture, true);
-	hellstageSprite->setPosition(initialPosX, initialPosY);
-
-	//sf::Vector2u textureSize = hellStageTexture.getSize();
-
-	auto hellstageCollider = ecsManager->addComponent<ColliderComponent>(hellstage);
-	hellstageCollider->setCollisionMode(CollisionMode::ColorBased);
-
-	hellstageCollider->updateFromSprite(hellstageSprite->getSprite());
-
-	std::vector<sf::Color> allowedColors = { sf::Color::Blue };
-
-	if (!hellstageCollider->loadColorCollisionDataFromTexture(hellStageTexture, allowedColors))
-	{
-		std::cerr << "Erreur : Impossible de charger les données de collision pour le HellStage." << std::endl;
-	}
-
-	HellStageScript* stageScript = ecsManager->addScript<HellStageScript>(hellstage);
-	stageScript->start();
-
-	std::cout << "HellStage created successfully" << std::endl;
-	return hellstage;
-}
