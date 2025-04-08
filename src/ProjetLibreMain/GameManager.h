@@ -38,10 +38,7 @@ private:
 
     TimerSystem mTimer;
     SpriteComponent SpComp;
-    SpriteComponent SpComp2;
-    SpriteComponent SpComp3;
-    SpriteComponent SpComp4;
-    SpriteComponent SpComp5;
+ 
     SpriteComponent HellStage;
 
     Entity* player;
