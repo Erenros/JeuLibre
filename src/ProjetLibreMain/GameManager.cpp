@@ -10,7 +10,7 @@
 
 
 GameManager::GameManager()
-	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), interfaceSystem(nullptr), cameraSystem(nullptr)
+	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), interfaceSystem(nullptr), cameraSystem(nullptr), levelSystem(nullptr)
 {
 	// Charger les textures
 	if (!slimeTexture.loadFromFile(AnimationData::getSlimeSpritePath())) {
@@ -31,12 +31,14 @@ GameManager::~GameManager() {
 	delete gameManager;
 	delete interfaceSystem;
 	delete cameraSystem;
+	delete levelSystem;
 
 	mCollider = nullptr;
 	mCollider2 = nullptr;
 	gameManager = nullptr;
 	interfaceSystem = nullptr;
 	cameraSystem = nullptr;
+	levelSystem = nullptr;
 }
 
 void GameManager::OnInit() {
@@ -117,10 +119,20 @@ void GameManager::SetupECS()
 		stateMachineSystem->setTimer(timerSystem);
 	}
 
-	// Créer les entités
+	// Créer le système de niveau
+	levelSystem = new LevelSystem(gameManager);
+
+	// Créer le joueur
 	player = CreatePlayer(gameManager);
-	blueSlime = CreateBlueSlime(gameManager);
-	playerPlatform = CreatePlayerPlatform(gameManager);
+
+	// Charger le niveau 1
+	levelSystem->loadLevel(1);
+
+	// S'assurer que le système de collision est configuré
+	if (collisionSystem) {
+		std::cout << "Configuration du système de collision..." << std::endl;
+		collisionSystem->setECSManager(gameManager);
+	}
 
 	// Configurer la caméra pour suivre le joueur
 	if (cameraSystem) {
@@ -238,6 +250,10 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 	// Mise à jour des animations
 	SpComp.update(gt.DeltaTime());
 
+	// Mise à jour du système de niveau
+	if (levelSystem) {
+		levelSystem->update();
+	}
 
 	// Mise à jour du système ECS (qui inclut maintenant l'AnimationSystem)
 	if (gameManager) {
@@ -248,9 +264,11 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 	if (player) {
 		auto transform = gameManager->getComponent<Transform>(player);
 		auto spriteComp = gameManager->getComponent<SpriteComponent>(player);
+		auto collider = gameManager->getComponent<ColliderComponent>(player);
 
-		if (transform && spriteComp) {
+		if (transform && spriteComp && collider) {
 			spriteComp->setPosition(transform->getPosition().x, transform->getPosition().y);
+			collider->setPosition(transform->getPosition().x, transform->getPosition().y);
 		}
 
 		// Test du système de niveau avec la touche L
@@ -368,56 +386,12 @@ void GameManager::Draw(const TimerSystem& gt) {
 
 	window.draw(Background.getSprite());
 
-	// Dessiner la plateforme sous le joueur
-	if (playerPlatform) {
-		// Créer un rectangle pour la plateforme
-		sf::RectangleShape platformShape;
-		platformShape.setSize(sf::Vector2f(400.0f, 30.0f)); // Ajusté pour correspondre au collider
-		platformShape.setFillColor(sf::Color(100, 100, 100));
-		
-		// Positionner le rectangle
-		auto platformTransform = gameManager->getComponent<Transform>(playerPlatform);
-		if (platformTransform) {
-			platformShape.setPosition({ platformTransform->getPosition().x, platformTransform->getPosition().y });
-		}
-		
-		// Dessiner le rectangle
-		window.draw(platformShape);
-
-		// Dessiner le collider de la plateforme
-		auto platformCollider = gameManager->getComponent<ColliderComponent>(playerPlatform);
-		if (platformCollider) {
-			const sf::FloatRect& platformBounds = platformCollider->getBoundingBox();
-			sf::RectangleShape platformHitbox;
-			platformHitbox.setPosition(sf::Vector2f(platformBounds.position.x, platformBounds.position.y));
-			platformHitbox.setSize(sf::Vector2f(platformBounds.size.x, platformBounds.size.y));
-			platformHitbox.setFillColor(sf::Color::Transparent);
-			platformHitbox.setOutlineColor(sf::Color::Blue);
-			platformHitbox.setOutlineThickness(1.f);
-			window.draw(platformHitbox);
-		}
+	// Dessiner les plateformes et les ennemis via le LevelSystem
+	if (levelSystem) {
+		levelSystem->draw(window);
 	}
 
-	if (player) {
-		auto playerCollider = gameManager->getComponent<ColliderComponent>(player);
-		if (playerCollider) {
-			const sf::FloatRect& playerBounds = playerCollider->getBoundingBox();
-
-			sf::RectangleShape playerHitbox;
-			playerHitbox.setPosition(sf::Vector2f(playerBounds.position.x, playerBounds.position.y));
-			playerHitbox.setSize(sf::Vector2f(playerBounds.size.x, playerBounds.size.y));
-			playerHitbox.setFillColor(sf::Color::Transparent);
-			playerHitbox.setOutlineColor(sf::Color::Red);
-			playerHitbox.setOutlineThickness(1.f);
-
-			window.draw(playerHitbox);
-		}
-	}
-
-	// Dessin des sprites
-	window.draw(SpComp.getSprite());
-
-	// Dessin du joueur
+	// Dessiner le joueur
 	if (player) {
 		auto playerSprite = gameManager->getComponent<SpriteComponent>(player);
 		auto playerCollider = gameManager->getComponent<ColliderComponent>(player);
@@ -426,25 +400,6 @@ void GameManager::Draw(const TimerSystem& gt) {
 			window.draw(playerSprite->getSprite());
 		}
 	}
-
-	// Dessin des colliders
-	sf::RectangleShape rect;
-	const sf::FloatRect& bounds = mCollider->getBoundingBox();
-	rect.setPosition(sf::Vector2f(bounds.position.x, bounds.position.y));
-	rect.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
-	rect.setFillColor(sf::Color::Transparent);
-	rect.setOutlineColor(sf::Color::Red);
-	rect.setOutlineThickness(1.f);
-	window.draw(rect);
-
-	sf::RectangleShape rect2;
-	const sf::FloatRect& bounds2 = mCollider2->getBoundingBox();
-	rect2.setPosition(sf::Vector2f(bounds2.position.x, bounds2.position.y));
-	rect2.setSize(sf::Vector2f(bounds2.size.x, bounds2.size.y));
-	rect2.setFillColor(sf::Color::Transparent);
-	rect2.setOutlineColor(sf::Color::Green);
-	rect2.setOutlineThickness(1.f);
-	window.draw(rect2);
 
 	// Dessiner l'interface
 	interfaceSystem->draw(window);
@@ -459,7 +414,7 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 
 	// Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
 	float initialPosX = 600.0f;
-	float initialPosY = 355.0f;
+	float initialPosY = 250.0f;
 
 	// Ajouter le composant de transformation
 	auto playerTransform = ecsManager->addComponent<Transform>(player);

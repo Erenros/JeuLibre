@@ -38,11 +38,7 @@ void PlayerScript::start()
 	
 	// S'abonner aux événements de collision
 	ecsManager->getEventSystem()->subscribe("Collision", [this](Event* event) {
-		std::cout << "Collision event received!" << std::endl;
 		if (auto collisionEvent = dynamic_cast<CollisionEvent*>(event)) {
-			std::cout << "Collision between: " << collisionEvent->entityA->getName() 
-					 << " and " << collisionEvent->entityB->getName() << std::endl;
-			
 			// Vérifier si l'une des entités est le joueur
 			if (collisionEvent->entityA == attachedEntity || collisionEvent->entityB == attachedEntity) {
 				// Trouver l'autre entité
@@ -50,7 +46,7 @@ void PlayerScript::start()
 									 collisionEvent->entityB : collisionEvent->entityA;
 				
 				if (otherEntity->getName() == "PlayerPlatform") {
-					std::cout << "Platform collision detected, handling..." << std::endl;
+					std::cout << "Platform collision detected with: " << otherEntity->getName() << std::endl;
 					this->handlePlatformCollision(otherEntity);
 				}
 			}
@@ -93,21 +89,30 @@ void PlayerScript::handlePlatformCollision(Entity* platform) {
 	float playerTop = playerBounds.position.y;
 	float platformTop = platformBounds.position.y;
 	
-	// Vérifier la collision verticale
+	// Vérifier la collision verticale avec une marge de tolérance plus grande
 	const float collisionMargin = 15.0f;
-	bool isAbovePlatform = playerBottom >= platformTop - collisionMargin;
-	bool isBelowPlatformTop = playerTop <= platformTop + collisionMargin;
+	bool isAbovePlatform = playerBottom >= platformTop - collisionMargin && 
+						  playerBottom <= platformTop + collisionMargin;
 	bool isOverlappingHorizontally = playerBounds.position.x + playerBounds.size.x > platformBounds.position.x && 
-								   playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
+								    playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
 	
-	// Si le joueur est au-dessus de la plateforme et tombe ou est au repos
-	if (verticalSpeed >= 0 && isAbovePlatform && isBelowPlatformTop && isOverlappingHorizontally) {
+	// Debug des positions
+	std::cout << "Collision check - Player bottom: " << playerBottom 
+			  << ", Platform top: " << platformTop 
+			  << ", Vertical speed: " << verticalSpeed 
+			  << ", Above platform: " << isAbovePlatform 
+			  << ", Horizontal overlap: " << isOverlappingHorizontally << std::endl;
+	
+	// Si le joueur est au-dessus de la plateforme et tombe
+	if (verticalSpeed >= 0 && isAbovePlatform && isOverlappingHorizontally) {
 		// Placer le joueur exactement sur la plateforme
 		float newY = platformTop - playerBounds.size.y;
 		transform->position.y = newY;
 		playerCollider->setPosition(transform->position.x, newY);
 		verticalSpeed = 0;
 		onGround = true;
+		
+		std::cout << "Collision resolved - Player placed at Y: " << newY << std::endl;
 	}
 }
 

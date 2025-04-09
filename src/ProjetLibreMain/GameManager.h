@@ -7,6 +7,7 @@
 #include "InterfaceSystem.h"
 #include "BlueSlimeScript.h"
 #include "../SfmlMotor/CameraSystem.h"
+#include "LevelSystem.h"
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
@@ -53,6 +54,7 @@ private:
     ColliderComponent* mCollider2;
 
     ECS_Manager* gameManager;
+    LevelSystem* levelSystem;
 
     Entity* CreatePlayer(ECS_Manager* ecsManager);
     Entity* CreateBlueSlime(ECS_Manager* ecsManager);
