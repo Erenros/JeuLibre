@@ -9,6 +9,8 @@
 #include "Life.h"
 #include "TimerSystem.h"
 #include "AnimationData.h"
+#include "CollisionEvent.h"
+#include <chrono>
 
 PlayerScript::PlayerScript() : transform(nullptr), movingRight(true), verticalSpeed(0.0f), onGround(false), isDead(false),
 isRunning(false), attackCooldown(0.0f), attackRange(2.0f), attackDamage(10), jumpRequested(false), experienceGained(0) {
@@ -33,6 +35,27 @@ void PlayerScript::start()
 
 	// Démarrer la machine à états
 	stateMachine->start();
+	
+	// S'abonner aux événements de collision
+	ecsManager->getEventSystem()->subscribe("Collision", [this](Event* event) {
+		std::cout << "Collision event received!" << std::endl;
+		if (auto collisionEvent = dynamic_cast<CollisionEvent*>(event)) {
+			std::cout << "Collision between: " << collisionEvent->entityA->getName() 
+					 << " and " << collisionEvent->entityB->getName() << std::endl;
+			
+			// Vérifier si l'une des entités est le joueur
+			if (collisionEvent->entityA == attachedEntity || collisionEvent->entityB == attachedEntity) {
+				// Trouver l'autre entité
+				Entity* otherEntity = (collisionEvent->entityA == attachedEntity) ? 
+									 collisionEvent->entityB : collisionEvent->entityA;
+				
+				if (otherEntity->getName() == "PlayerPlatform") {
+					std::cout << "Platform collision detected, handling..." << std::endl;
+					this->handlePlatformCollision(otherEntity);
+				}
+			}
+		}
+	});
 }
 
 void PlayerScript::applyGravity(float deltaTime) {
@@ -53,45 +76,129 @@ void PlayerScript::checkGroundCollision() {
 	}
 }
 
+void PlayerScript::handlePlatformCollision(Entity* platform) {
+	if (!platform || !transform) return;
+	
+	auto platformCollider = ecsManager->getComponent<ColliderComponent>(platform);
+	auto playerCollider = ecsManager->getComponent<ColliderComponent>(attachedEntity);
+	
+	if (!platformCollider || !playerCollider) return;
+	
+	// Récupérer les rectangles de collision
+	const sf::FloatRect& platformBounds = platformCollider->getBoundingBox();
+	const sf::FloatRect& playerBounds = playerCollider->getBoundingBox();
+	
+	// Calculer les positions relatives
+	float playerBottom = playerBounds.position.y + playerBounds.size.y;
+	float playerTop = playerBounds.position.y;
+	float platformTop = platformBounds.position.y;
+	
+	// Vérifier la collision verticale
+	const float collisionMargin = 15.0f;
+	bool isAbovePlatform = playerBottom >= platformTop - collisionMargin;
+	bool isBelowPlatformTop = playerTop <= platformTop + collisionMargin;
+	bool isOverlappingHorizontally = playerBounds.position.x + playerBounds.size.x > platformBounds.position.x && 
+								   playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
+	
+	// Si le joueur est au-dessus de la plateforme et tombe ou est au repos
+	if (verticalSpeed >= 0 && isAbovePlatform && isBelowPlatformTop && isOverlappingHorizontally) {
+		// Placer le joueur exactement sur la plateforme
+		float newY = platformTop - playerBounds.size.y;
+		transform->position.y = newY;
+		playerCollider->setPosition(transform->position.x, newY);
+		verticalSpeed = 0;
+		onGround = true;
+	}
+}
+
 void PlayerScript::update()
 {
-	if (stateMachine) {
-		auto timerSystem = ecsManager->getSystem<TimerSystem>();
-		if (timerSystem) {
-			float deltaTime = timerSystem->DeltaTime();
-			stateMachine->update(deltaTime);
-			
-			// Gérer le cooldown d'attaque
-			if (attackCooldown > 0.0f) {
-				attackCooldown -= deltaTime;
-			}
+	if (!stateMachine || !transform) return;
 
-			// Gestion du saut
-			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) && onGround) {
-				verticalSpeed = -jumpForce;
-				onGround = false;
-			}
+	auto timerSystem = ecsManager->getSystem<TimerSystem>();
+	if (!timerSystem) return;
 
-			applyGravity(deltaTime);
-			checkGroundCollision();
-			
-			// Vérifier les touches de déplacement pour le debug
-			static float debugTimer = 0.0f;
-			debugTimer += deltaTime;
-			
-			if (static_cast<int>(debugTimer * 10) % 50 == 0) {
-				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q)) {
-					std::cout << "DEBUG: Touche Q enfoncee" << std::endl;
-				}
-				
-				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
-					std::cout << "DEBUG: Touche D enfoncee" << std::endl;
-				}
-				
-				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)) {
-					std::cout << "DEBUG: Touche E enfoncee" << std::endl;
+	float deltaTime = timerSystem->DeltaTime();
+	stateMachine->update(deltaTime);
+	
+	// Gérer le cooldown d'attaque
+	if (attackCooldown > 0.0f) {
+		attackCooldown -= deltaTime;
+	}
+
+	auto playerCollider = ecsManager->getComponent<ColliderComponent>(attachedEntity);
+	if (!playerCollider) return;
+
+	// Gestion du saut
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) && onGround) {
+		verticalSpeed = -jumpForce;
+		onGround = false;
+	}
+
+	// Vérifier si le joueur est toujours sur une plateforme
+	if (onGround) {
+		bool stillOnPlatform = false;
+		const auto& entities = ecsManager->getAllEntities();
+		for (Entity* entity : entities) {
+			if (entity->getName() == "PlayerPlatform") {
+				auto platformCollider = ecsManager->getComponent<ColliderComponent>(entity);
+				if (platformCollider) {
+					const sf::FloatRect& platformBounds = platformCollider->getBoundingBox();
+					const sf::FloatRect& playerBounds = playerCollider->getBoundingBox();
+					
+					// Vérifier si le joueur est toujours au-dessus de la plateforme
+					bool isOverlappingHorizontally = playerBounds.position.x + playerBounds.size.x > platformBounds.position.x && 
+												   playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
+					
+					if (isOverlappingHorizontally) {
+						stillOnPlatform = true;
+						break;
+					}
 				}
 			}
+		}
+		
+		// Si le joueur n'est plus sur une plateforme, il commence à tomber
+		if (!stillOnPlatform) {
+			onGround = false;
+			verticalSpeed = 0; // Commencer avec une vitesse nulle
+		}
+	}
+
+	// Appliquer la gravité et mettre à jour la position
+	if (!onGround) {
+		verticalSpeed += gravity * deltaTime;
+		if (verticalSpeed > maxFallSpeed) {
+			verticalSpeed = maxFallSpeed;
+		}
+		
+		float oldY = transform->position.y;
+		transform->position.y += verticalSpeed * deltaTime;
+		
+		// Synchroniser la position du collider avec le transform
+		playerCollider->setPosition(transform->position.x, transform->position.y);
+		
+		// Vérifier activement les collisions avec toutes les plateformes
+		const auto& entities = ecsManager->getAllEntities();
+		for (Entity* entity : entities) {
+			if (entity->getName() == "PlayerPlatform") {
+				handlePlatformCollision(entity);
+				if (onGround) break;
+			}
+		}
+
+		// Vérifier les collisions avec le sol
+		checkGroundCollision();
+		
+		// Debug des positions (uniquement lors des changements d'état)
+		static bool wasOnGround = false;
+		static float lastY = transform->position.y;
+		if (wasOnGround != onGround || std::abs(lastY - transform->position.y) > 1.0f) {
+			std::cout << "État joueur - Y: " << transform->position.y 
+					  << ", Vitesse: " << verticalSpeed 
+					  << ", Au sol: " << (onGround ? "Oui" : "Non") << std::endl;
+			wasOnGround = onGround;
+			lastY = transform->position.y;
 		}
 	}
 }
@@ -114,18 +221,40 @@ void PlayerScript::attack()
 void PlayerScript::takeDamage(int damage)
 {
 	if (stats) {
-		stats->takeDamage(damage);
-		if (stats->GetValue() <= 0) {
+		// Vérifier si le joueur est déjà mort
+		if (stats->getCurrentHealth() > 0) {
+			std::cout << "\n=== DÉGÂTS REÇUS ===" << std::endl;
+			std::cout << "Montant des dégâts: " << damage << std::endl;
+			std::cout << "Vie avant dégâts: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << std::endl;
+
+			// Utiliser le TimerSystem pour l'horodatage
+			if (auto timerSystem = ecsManager->getSystem<TimerSystem>()) {
+				std::cout << "Temps de jeu lors des dégâts: " << timerSystem->TotalTime() << " secondes" << std::endl;
+			}
+
+			stats->takeDamage(damage);
+
+			std::cout << "Vie après dégâts: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << std::endl;
+		}
+
+		// Vérifier si le joueur est mort
+		if (stats->getCurrentHealth() <= 0 && !isDead) {
+			isDead = true; // Marquer le joueur comme mort
+			std::cout << "ÉTAT CRITIQUE: Le joueur est mort!" << std::endl;
 			die();
 		}
+		if (stats->getCurrentHealth() > 0) 
+		{
+			std::cout << "===================" << std::endl;
+		}
 	}
+
 }
 
 void PlayerScript::die()
 {
 	isDead = true;
 	std::cout << "The player is dead!" << std::endl;
-	// Ajouter la logique de mort du joueur
 }
 
 // Implémentation des méthodes du système de niveau

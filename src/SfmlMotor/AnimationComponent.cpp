@@ -42,6 +42,13 @@ void AnimationComponent::setFrames(const std::vector<sf::IntRect>& newFrames) {
     std::cout << "Animation " << instanceId << " : frames mises a jour avec " << frames.size() << " nouvelles frames" << std::endl;
 }
 
+void AnimationComponent::setCurrentAnimationIndex(int index) {
+    if (index >= 0 && index < frames.size()) {
+        currentFrameIndex = index;
+        elapsedTime = 0;
+    }
+}
+
 std::string AnimationComponent::GetComponentName() const {
     return "AnimationComponent";
 }

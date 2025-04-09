@@ -22,6 +22,7 @@ public:
     const sf::IntRect& getCurrentFrame() const;
     void reset();
     void setFrames(const std::vector<sf::IntRect>& newFrames);
+    void setCurrentAnimationIndex(int index);
 
     virtual std::string GetComponentName() const override;
 };

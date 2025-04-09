@@ -4,8 +4,8 @@
 #include "CollisionEvent.h"
 #include "MovementSyncSystem.h"
 #include "../SfmlMotor/AnimationSystem.h"
-#include "HellStageScript.h"
 #include "InterfaceSystem.h"
+#include "BlueSlimeScript.h"
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
@@ -36,15 +36,14 @@ private:
 
     TimerSystem mTimer;
     SpriteComponent SpComp;
-    SpriteComponent HellStage;
     SpriteComponent Background;
 
     Entity* player;
-    Entity* hellstage;
+    Entity* blueSlime;
+    Entity* playerPlatform;
 
     sf::Texture slimeTexture;
     sf::Texture blackWizardTexture;
-    sf::Texture hellStageTexture;
     sf::Texture backgroundTexrure;
 
     ColliderComponent* mCollider;
@@ -53,7 +52,8 @@ private:
     ECS_Manager* gameManager;
 
     Entity* CreatePlayer(ECS_Manager* ecsManager);
-    Entity* CreateHellStage(ECS_Manager* ecsManager);
+    Entity* CreateBlueSlime(ECS_Manager* ecsManager);
+    Entity* CreatePlayerPlatform(ECS_Manager* ecsManager);
 
     sf::RenderWindow window;
     sf::Font mFont;

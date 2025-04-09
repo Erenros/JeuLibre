@@ -5,6 +5,8 @@
 #include "Transform.h"
 #include "Life.h"
 #include "AnimationComponent.h"
+#include "ColliderComponent.h"
+#include "CollisionEvent.h"
 #include <SFML/Window/Event.hpp>
 #include <string>
 
@@ -33,6 +35,7 @@ private:
 
     void applyGravity(float deltaTime);
     void checkGroundCollision();
+    void handlePlatformCollision(Entity* platform);
 
 public:
     PlayerScript();
@@ -53,4 +56,7 @@ public:
     int getAttack() const;
     int getDefense() const;
     void heal(int amount);
+    
+    // Méthode pour gérer les événements de collision
+    void onCollision(const CollisionEvent& event);
 };

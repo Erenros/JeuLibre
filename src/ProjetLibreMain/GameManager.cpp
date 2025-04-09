@@ -20,10 +20,6 @@ GameManager::GameManager()
 		std::cerr << "Erreur: Impossible de charger la texture du Black Wizard" << std::endl;
 	}
 
-	if (!hellStageTexture.loadFromFile(AnimationData::getLevelSprite())) {
-		std::cerr << "Erreur: Impossible de charger la texture du HellStage" << std::endl;
-	}
-
 	if (!backgroundTexrure.loadFromFile(AnimationData::getBackgroundSprite())) {
 		std::cerr << "Erreur: Impossible de charger la texture du Background" << std::endl;
 	}
@@ -71,23 +67,17 @@ void GameManager::OnInit() {
 	std::cout << "Position Slime: " << SpComp.getSprite().getPosition().x << ", " << SpComp.getSprite().getPosition().y << std::endl;
 	std::cout << "Taille texture Slime: " << slimeTexture.getSize().x << "x" << slimeTexture.getSize().y << std::endl;
 
+    std::cout << "Application de la texture du Background..." << std::endl;
+    Background.setTexture(backgroundTexrure, true);
+    Background.setPosition(0.f, 0.f);
+    std::cout << "Position Background: " << Background.getSprite().getPosition().x << ", " << Background.getSprite().getPosition().y << std::endl;
 
-	std::cout << "Application de la texture du Hell Stage..." << std::endl;
-	HellStage.setTexture(hellStageTexture, true);
-	HellStage.setPosition(0.f, 0.f);
-	std::cout << "Position Hell Stage: " << HellStage.getSprite().getPosition().x << ", " << HellStage.getSprite().getPosition().y << std::endl;
-
-	std::cout << "Application de la texture du Hell Stage..." << std::endl;
-	Background.setTexture(backgroundTexrure, true);
-	Background.setPosition(0.f, 0.f);
-	std::cout << "Position Hell Stage: " << Background.getSprite().getPosition().x << ", " << Background.getSprite().getPosition().y << std::endl;
-
-	sf::Vector2u windowSize = window.getSize();
-	sf::Vector2u textureSize = backgroundTexrure.getSize();
-	Background.setScale(
-		static_cast<float>(windowSize.x) / textureSize.x,
-		static_cast<float>(windowSize.y) / textureSize.y
-	);
+    sf::Vector2u windowSize = window.getSize();
+    sf::Vector2u textureSize = backgroundTexrure.getSize();
+    Background.setScale(
+        static_cast<float>(windowSize.x) / textureSize.x,
+        static_cast<float>(windowSize.y) / textureSize.y
+    );
 
 	// Puis charger les animations
 	std::cout << "\n=== Configuration des animations ===" << std::endl;
@@ -118,17 +108,25 @@ void GameManager::SetupECS()
 	}
 
 	// Créer les entités
-	Entity* player = CreatePlayer(gameManager);
-	Entity* hellstage = CreateHellStage(gameManager);
+	player = CreatePlayer(gameManager);
+	blueSlime = CreateBlueSlime(gameManager);
+	playerPlatform = CreatePlayerPlatform(gameManager);
 
-	// Démarrer les systèmes
+	// Démarrer les systèmes dans l'ordre
+	std::cout << "Starting systems..." << std::endl;
 	timerSystem->start();
+	std::cout << "TimerSystem started" << std::endl;
 	animSystem->start();
+	std::cout << "AnimationSystem started" << std::endl;
 	collisionSystem->start();
+	std::cout << "CollisionSystem started" << std::endl;
 	inputSystem->start();
+	std::cout << "InputSystem started" << std::endl;
 	syncSystem->start();
+	std::cout << "MovementSyncSystem started" << std::endl;
 	if (stateMachineSystem) {
 		stateMachineSystem->start();
+		std::cout << "StateMachineSystem started" << std::endl;
 	}
 }
 
@@ -308,15 +306,6 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 		}
 	}
 
-	if (hellstage) {
-		auto hellStageTransform = gameManager->getComponent<Transform>(hellstage);
-		auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);
-
-		if (hellStageTransform && hellStageSprite) {
-			hellStageSprite->setPosition(hellStageTransform->getPosition().x, hellStageTransform->getPosition().y);
-		}
-	}
-
 	// Mise à jour des collisions
 	sf::Vector2f pos = SpComp.getSprite().getPosition();
 	mCollider->setPosition(pos.x, pos.y);
@@ -352,10 +341,33 @@ void GameManager::Draw(const TimerSystem& gt) {
 	window.clear(sf::Color::Black);
 	window.draw(Background.getSprite());
 
-	if (hellstage) {
-		auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);
-		if (hellStageSprite) {
-			window.draw(hellStageSprite->getSprite());
+	// Dessiner la plateforme sous le joueur
+	if (playerPlatform) {
+		// Créer un rectangle pour la plateforme
+		sf::RectangleShape platformShape;
+		platformShape.setSize(sf::Vector2f(400.0f, 30.0f)); // Ajusté pour correspondre au collider
+		platformShape.setFillColor(sf::Color(100, 100, 100));
+		
+		// Positionner le rectangle
+		auto platformTransform = gameManager->getComponent<Transform>(playerPlatform);
+		if (platformTransform) {
+			platformShape.setPosition({ platformTransform->getPosition().x, platformTransform->getPosition().y });
+		}
+		
+		// Dessiner le rectangle
+		window.draw(platformShape);
+
+		// Dessiner le collider de la plateforme
+		auto platformCollider = gameManager->getComponent<ColliderComponent>(playerPlatform);
+		if (platformCollider) {
+			const sf::FloatRect& platformBounds = platformCollider->getBoundingBox();
+			sf::RectangleShape platformHitbox;
+			platformHitbox.setPosition(sf::Vector2f(platformBounds.position.x, platformBounds.position.y));
+			platformHitbox.setSize(sf::Vector2f(platformBounds.size.x, platformBounds.size.y));
+			platformHitbox.setFillColor(sf::Color::Transparent);
+			platformHitbox.setOutlineColor(sf::Color::Blue);
+			platformHitbox.setOutlineThickness(1.f);
+			window.draw(platformHitbox);
 		}
 	}
 
@@ -420,7 +432,7 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 
 	// Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
 	float initialPosX = 600.0f;
-	float initialPosY = 455.0f;
+	float initialPosY = 355.0f;
 
 	// Ajouter le composant de transformation
 	auto playerTransform = ecsManager->addComponent<Transform>(player);
@@ -447,8 +459,11 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	std::cout << "Attaque: " << playerStats->getAttack() << std::endl;
 	std::cout << "Défense: " << playerStats->getDefense() << std::endl;
 
-	// Ajouter le collider
+	// Ajouter le collider avec une taille spécifique
 	auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
+	playerCollider->setPosition(initialPosX, initialPosY);
+	playerCollider->setSize(32.0f, 48.0f); // Taille approximative du sprite du joueur
+	playerCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY}, {32.0f, 48.0f}));
 
 	// Ajouter le script du joueur qui gère la machine à états
 	PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
@@ -457,33 +472,74 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	return player;
 }
 
-Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
+Entity* GameManager::CreateBlueSlime(ECS_Manager* ecsManager)
 {
-	std::cout << "Creating HellStage..." << std::endl;
-	hellstage = ecsManager->createEntity("HellStage");
+	std::cout << "Creating Blue Slime..." << std::endl;
+	blueSlime = ecsManager->createEntity("BlueSlime");
 
-	float initialPosX = 100.0f;
-	float initialPosY = -300.0f;
+	// Position initiale du slime
+	float initialPosX = 300.0f;
+	float initialPosY = 455.0f;
 
-	auto hellstageTransform = ecsManager->addComponent<Transform>(hellstage);
-	hellstageTransform->setPosition(initialPosX, initialPosY);
+	// Ajouter le composant de transformation
+	auto slimeTransform = ecsManager->addComponent<Transform>(blueSlime);
+	slimeTransform->setPosition(initialPosX, initialPosY);
 
-	auto hellstageSprite = ecsManager->addComponent<SpriteComponent>(hellstage);
-	hellstageSprite->setTexture(hellStageTexture, true);
-	hellstageSprite->setPosition(initialPosX, initialPosY);
+	// Ajouter le composant de sprite
+	auto slimeSprite = ecsManager->addComponent<SpriteComponent>(blueSlime);
+	slimeSprite->setTexture(slimeTexture);
+	slimeSprite->setPosition(initialPosX, initialPosY);
 
-	sf::Vector2u textureSize = hellStageTexture.getSize();
+	// Ajouter le composant d'animation avec l'animation idle par défaut
+	std::vector<sf::IntRect> idleFrames = AnimationData::getSlimeIdleFrames();
+	auto slimeAnimation = ecsManager->addComponent<AnimationComponent>(blueSlime, idleFrames, 0.1f);
+	slimeSprite->setAnimation(std::shared_ptr<AnimationComponent>(slimeAnimation, [](AnimationComponent*) {}));
 
-	auto hellstageCollider = ecsManager->addComponent<ColliderComponent>(hellstage);
-	hellstageCollider->setCollisionMode(CollisionMode::AABB);
+	// Ajouter les statistiques du slime
+	auto slimeStats = ecsManager->addComponent<Life>(blueSlime, 50);
 
-	hellstageCollider->updateFromSprite(hellstageSprite->getSprite());
+	// Ajouter le collider
+	auto slimeCollider = ecsManager->addComponent<ColliderComponent>(blueSlime);
 
-	std::vector<sf::Color> allowedColors = { sf::Color::Blue };
+	// Ajouter le script du slime qui gère la machine à états
+	BlueSlimeScript* slimeScript = ecsManager->addScript<BlueSlimeScript>(blueSlime);
 
-	HellStageScript* stageScript = ecsManager->addScript<HellStageScript>(hellstage);
-	stageScript->start();
+	std::cout << "Blue Slime created successfully" << std::endl;
+	return blueSlime;
+}
 
-	std::cout << "HellStage created successfully" << std::endl;
-	return hellstage;
+Entity* GameManager::CreatePlayerPlatform(ECS_Manager* ecsManager)
+{
+	std::cout << "Creating Player Platform..." << std::endl;
+	playerPlatform = ecsManager->createEntity("PlayerPlatform");
+
+	// Position initiale de la plateforme - sous le joueur
+	float initialPosX = 600.0f;
+	float initialPosY = 650.0f;
+	float platformWidth = 400.0f;
+	float platformHeight = 30.0f;
+
+	// Ajouter le composant de transformation
+	auto platformTransform = ecsManager->addComponent<Transform>(playerPlatform);
+	platformTransform->setPosition(initialPosX, initialPosY);
+
+	// Ajouter le composant de sprite
+	auto platformSprite = ecsManager->addComponent<SpriteComponent>(playerPlatform);
+	
+	// Créer un rectangle pour la plateforme
+	sf::RectangleShape platformShape;
+	platformShape.setSize(sf::Vector2f(platformWidth, platformHeight));
+	platformShape.setFillColor(sf::Color(100, 100, 100));
+	platformShape.setPosition({ initialPosX, initialPosY });
+	
+	// Ajouter le collider avec les dimensions exactes de la plateforme
+	auto platformCollider = ecsManager->addComponent<ColliderComponent>(playerPlatform);
+	platformCollider->setPosition(initialPosX, initialPosY);
+	platformCollider->setSize(platformWidth, platformHeight);
+	platformCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY}, {platformWidth, platformHeight}));
+
+	std::cout << "Platform Collider initialized at: " << initialPosX << ", " << initialPosY << std::endl;
+	std::cout << "Platform size: " << platformWidth << " x " << platformHeight << std::endl;
+
+	return playerPlatform;
 }
