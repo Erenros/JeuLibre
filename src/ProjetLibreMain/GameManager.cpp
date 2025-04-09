@@ -249,6 +249,42 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 			lKeyPressed = false;
 		}
 
+		// Debug - Gestion de la vie du joueur
+		static bool hKeyPressed = false;
+		static bool jKeyPressed = false;
+
+		// Touche H pour soigner le joueur
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::H)) {
+			if (!hKeyPressed && player) {
+				hKeyPressed = true;
+				auto lifeComponent = gameManager->getComponent<Life>(player);
+				if (lifeComponent) {
+					lifeComponent->heal(20);
+					std::cout << "Soin appliqué! Vie actuelle: " << lifeComponent->getCurrentHealth() 
+							 << "/" << lifeComponent->getMaxHealth() << std::endl;
+				}
+			}
+		}
+		else {
+			hKeyPressed = false;
+		}
+
+		// Touche J pour infliger des dégâts au joueur
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::J)) {
+			if (!jKeyPressed && player) {
+				jKeyPressed = true;
+				auto lifeComponent = gameManager->getComponent<Life>(player);
+				if (lifeComponent) {
+					lifeComponent->takeDamage(15);
+					std::cout << "Dégâts infligés! Vie actuelle: " << lifeComponent->getCurrentHealth() 
+							 << "/" << lifeComponent->getMaxHealth() << std::endl;
+				}
+			}
+		}
+		else {
+			jKeyPressed = false;
+		}
+
 		// Mise à jour de l'interface
 		auto lifeComponent = gameManager->getComponent<Life>(player);
 		if (lifeComponent) {
@@ -275,14 +311,11 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 		CollisionEvent collisionEvent(&entityA, &entityB);
 	}
 
-	// Mise à jour de l'indicateur de vie
-	if (player)
-	{
+	// Mise à jour de l'interface
+	if (player) {
 		auto lifeComponent = gameManager->getComponent<Life>(player);
-		if (lifeComponent)
-		{
-			float healthPercent = static_cast<float>(lifeComponent->GetValue()) / lifeComponent->getMaxHealth();
-			healthCircle.setScale({healthPercent, healthPercent});
+		if (lifeComponent) {
+			interfaceSystem->update(lifeComponent, gt.DeltaTime());
 		}
 	}
 
@@ -312,7 +345,6 @@ void GameManager::Draw(const TimerSystem& gt) {
 	// Dessin des sprites
 	window.draw(SpComp.getSprite());
 
-
 	// Dessin du joueur
 	if (player) {
 		auto playerSprite = gameManager->getComponent<SpriteComponent>(player);
@@ -340,97 +372,10 @@ void GameManager::Draw(const TimerSystem& gt) {
 	rect2.setOutlineThickness(1.f);
 	window.draw(rect2);
 
-	// Dessiner la fenêtre de statistiques si elle est active
-	if (showStatsWindow && player) {
-		DrawStatsWindow();
-	}
-
-	// Dessin de l'indicateur de vie
-	window.draw(healthCircleBackground);
-	window.draw(healthCircle);
-
 	// Dessiner l'interface
 	interfaceSystem->draw(window);
 
 	window.display();
-}
-
-void GameManager::ToggleStatsWindow() {
-	showStatsWindow = !showStatsWindow;
-
-	if (showStatsWindow) {
-		std::cout << "Fenêtre de statistiques ouverte" << std::endl;
-	}
-	else {
-		std::cout << "Fenêtre de statistiques fermée" << std::endl;
-	}
-}
-
-void GameManager::DrawStatsWindow() {
-	// Dessiner le fond de la fenêtre
-	window.draw(statsBackground);
-
-	// Dessiner le sprite du joueur en animation idle
-	// Utiliser l'animation idle du Black Wizard
-	std::vector<sf::IntRect> idleFrames = AnimationData::getBlackWizardIdleFrames();
-	if (!idleFrames.empty()) {
-		static int currentFrame = 0;
-		static float frameTimer = 0.0f;
-		frameTimer += mTimer.DeltaTime();
-
-		if (frameTimer >= 0.1f) {
-			frameTimer = 0.0f;
-			currentFrame = (currentFrame + 1) % idleFrames.size();
-		}
-
-		playerStatsSprite->setTextureRect(idleFrames[currentFrame]);
-	}
-
-	window.draw(*playerStatsSprite);
-
-	// Récupérer les statistiques du joueur
-	auto playerScript = gameManager->getScript<PlayerScript>(player);
-	if (playerScript) {
-		// Mettre à jour les textes avec les statistiques actuelles
-		std::stringstream ss;
-
-		// Niveau
-		ss << "Niveau: " << playerScript->getLevel();
-		levelText->setString(ss.str());
-
-		// Expérience
-		ss.str("");
-		ss << "Exp: " << playerScript->getExperience() << "/" << playerScript->getExperienceToNextLevel();
-		expText->setString(ss.str());
-
-		// Barre d'expérience
-		float expPercentage = static_cast<float>(playerScript->getExperience()) / playerScript->getExperienceToNextLevel();
-		expBarFill.setSize(sf::Vector2f(300 * expPercentage, 20));
-
-		// Santé
-		ss.str("");
-		ss << "HP: " << playerScript->getCurrentHealth() << "/" << playerScript->getMaxHealth();
-		healthText->setString(ss.str());
-
-		// Attaque
-		ss.str("");
-		ss << "Att: " << playerScript->getAttack();
-		attackText->setString(ss.str());
-
-		// Défense
-		ss.str("");
-		ss << "Def: " << playerScript->getDefense();
-		defenseText->setString(ss.str());
-
-		// Dessiner les éléments
-		window.draw(expBarBackground);
-		window.draw(expBarFill);
-		window.draw(*levelText);
-		window.draw(*expText);
-		window.draw(*healthText);
-		window.draw(*attackText);
-		window.draw(*defenseText);
-	}
 }
 
 Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)

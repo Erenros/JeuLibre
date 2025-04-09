@@ -18,7 +18,6 @@
 #include"Transform.h"
 #include "PlayerScript.h"
 
-
 class GameManager
 {
 public:
@@ -34,12 +33,9 @@ private:
     void OnUpdate(const TimerSystem& gt);
     void OnRender();
     void Draw(const TimerSystem& gt);
-    void DrawStatsWindow();
-    void ToggleStatsWindow();
 
     TimerSystem mTimer;
     SpriteComponent SpComp;
- 
     SpriteComponent HellStage;
 
     Entity* player;
@@ -52,7 +48,6 @@ private:
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;
 
-
     ECS_Manager* gameManager;
 
     Entity* CreatePlayer(ECS_Manager* ecsManager);
@@ -60,26 +55,5 @@ private:
 
     sf::RenderWindow window;
     sf::Font mFont;
-    
-    // Variables pour la fenêtre de statistiques
-    bool showStatsWindow;
-    sf::RectangleShape statsBackground;
-    sf::RectangleShape expBarBackground;
-    sf::RectangleShape expBarFill;
-    sf::Text* statsText;
-    sf::Text* levelText;
-    sf::Text* expText;
-    sf::Text* healthText;
-    sf::Text* attackText;
-    sf::Text* defenseText;
-    sf::Sprite* playerStatsSprite;
-    sf::Texture playerStatsTexture;
-
-    // Variables pour l'indicateur de vie circulaire
-    sf::CircleShape healthCircle;
-    sf::CircleShape healthCircleBackground;
-    float healthCircleRadius;
-    sf::Vector2f healthCirclePosition;
-
     InterfaceSystem* interfaceSystem;
 };
