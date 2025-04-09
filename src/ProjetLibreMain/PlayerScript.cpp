@@ -89,30 +89,46 @@ void PlayerScript::handlePlatformCollision(Entity* platform) {
 	float playerTop = playerBounds.position.y;
 	float platformTop = platformBounds.position.y;
 	
-	// Vérifier la collision verticale avec une marge de tolérance plus grande
-	const float collisionMargin = 15.0f;
+	// Vérifier le chevauchement horizontal
+	bool isOverlappingHorizontally = playerBounds.position.x + playerBounds.size.x > platformBounds.position.x && 
+									playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
+	
+	// Vérifier si le joueur est au-dessus de la plateforme
+	const float collisionMargin = 20.0f; // Augmentation de la marge de collision
 	bool isAbovePlatform = playerBottom >= platformTop - collisionMargin && 
 						  playerBottom <= platformTop + collisionMargin;
-	bool isOverlappingHorizontally = playerBounds.position.x + playerBounds.size.x > platformBounds.position.x && 
-								    playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
 	
-	// Debug des positions
-	std::cout << "Collision check - Player bottom: " << playerBottom 
-			  << ", Platform top: " << platformTop 
-			  << ", Vertical speed: " << verticalSpeed 
-			  << ", Above platform: " << isAbovePlatform 
-			  << ", Horizontal overlap: " << isOverlappingHorizontally << std::endl;
+	// Debug des positions uniquement lors des changements significatifs
+	static float lastPlayerBottom = 0;
+	if (std::abs(lastPlayerBottom - playerBottom) > 1.0f) {
+		std::cout << "Position joueur - Bottom: " << playerBottom 
+				  << ", Platform top: " << platformTop 
+				  << ", Vitesse: " << verticalSpeed 
+				  << ", Chevauchement H: " << isOverlappingHorizontally 
+				  << ", Au-dessus: " << isAbovePlatform << std::endl;
+		lastPlayerBottom = playerBottom;
+	}
 	
-	// Si le joueur est au-dessus de la plateforme et tombe
-	if (verticalSpeed >= 0 && isAbovePlatform && isOverlappingHorizontally) {
-		// Placer le joueur exactement sur la plateforme
+	// Si le joueur est au-dessus de la plateforme et descend ou est stationnaire
+	if (isOverlappingHorizontally && isAbovePlatform && verticalSpeed >= 0) {
+		// Placer le joueur sur la plateforme
 		float newY = platformTop - playerBounds.size.y;
 		transform->position.y = newY;
 		playerCollider->setPosition(transform->position.x, newY);
 		verticalSpeed = 0;
 		onGround = true;
 		
-		std::cout << "Collision resolved - Player placed at Y: " << newY << std::endl;
+		std::cout << "Collision résolue - Joueur placé à Y: " << newY << std::endl;
+	}
+	// Si le joueur monte et heurte le dessous de la plateforme
+	else if (isOverlappingHorizontally && 
+			 playerTop <= platformTop + platformBounds.size.y && 
+			 playerTop >= platformTop + platformBounds.size.y - collisionMargin && 
+			 verticalSpeed < 0) {
+		// Arrêter le mouvement vertical
+		verticalSpeed = 0;
+		transform->position.y = platformTop + platformBounds.size.y;
+		playerCollider->setPosition(transform->position.x, transform->position.y);
 	}
 }
 
@@ -138,6 +154,37 @@ void PlayerScript::update()
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) && onGround) {
 		verticalSpeed = -jumpForce;
 		onGround = false;
+		std::cout << "Saut initié - Vitesse initiale: " << verticalSpeed << std::endl;
+	}
+
+	// Appliquer la gravité et mettre à jour la position
+	if (!onGround) {
+		float oldVerticalSpeed = verticalSpeed;
+		verticalSpeed += gravity * deltaTime;
+		if (verticalSpeed > maxFallSpeed) {
+			verticalSpeed = maxFallSpeed;
+		}
+		
+		float oldY = transform->position.y;
+		transform->position.y += verticalSpeed * deltaTime;
+		
+		// Synchroniser la position du collider
+		playerCollider->setPosition(transform->position.x, transform->position.y);
+		
+		// Vérifier les collisions avec toutes les plateformes
+		const auto& entities = ecsManager->getAllEntities();
+		for (Entity* entity : entities) {
+			if (entity->getName() == "PlayerPlatform") {
+				handlePlatformCollision(entity);
+			}
+		}
+
+		// Debug du mouvement vertical
+		if (std::abs(oldVerticalSpeed - verticalSpeed) > 50.0f || std::abs(oldY - transform->position.y) > 5.0f) {
+			std::cout << "Mouvement vertical - Y: " << transform->position.y 
+					  << ", Vitesse: " << verticalSpeed 
+					  << ", Au sol: " << onGround << std::endl;
+		}
 	}
 
 	// Vérifier si le joueur est toujours sur une plateforme
@@ -167,43 +214,6 @@ void PlayerScript::update()
 		if (!stillOnPlatform) {
 			onGround = false;
 			verticalSpeed = 0; // Commencer avec une vitesse nulle
-		}
-	}
-
-	// Appliquer la gravité et mettre à jour la position
-	if (!onGround) {
-		verticalSpeed += gravity * deltaTime;
-		if (verticalSpeed > maxFallSpeed) {
-			verticalSpeed = maxFallSpeed;
-		}
-		
-		float oldY = transform->position.y;
-		transform->position.y += verticalSpeed * deltaTime;
-		
-		// Synchroniser la position du collider avec le transform
-		playerCollider->setPosition(transform->position.x, transform->position.y);
-		
-		// Vérifier activement les collisions avec toutes les plateformes
-		const auto& entities = ecsManager->getAllEntities();
-		for (Entity* entity : entities) {
-			if (entity->getName() == "PlayerPlatform") {
-				handlePlatformCollision(entity);
-				if (onGround) break;
-			}
-		}
-
-		// Vérifier les collisions avec le sol
-		checkGroundCollision();
-		
-		// Debug des positions (uniquement lors des changements d'état)
-		static bool wasOnGround = false;
-		static float lastY = transform->position.y;
-		if (wasOnGround != onGround || std::abs(lastY - transform->position.y) > 1.0f) {
-			std::cout << "État joueur - Y: " << transform->position.y 
-					  << ", Vitesse: " << verticalSpeed 
-					  << ", Au sol: " << (onGround ? "Oui" : "Non") << std::endl;
-			wasOnGround = onGround;
-			lastY = transform->position.y;
 		}
 	}
 }

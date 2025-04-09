@@ -22,11 +22,11 @@ void LevelSystem::loadLevel(int levelNumber) {
 
     switch (levelNumber) {
         case 1:
-            // Plateformes principales
-            addPlatform({600.f, 650.f}, {400.f, 30.f}); // Plateforme de départ
-            addPlatform({200.f, 550.f}, {200.f, 30.f}); // Plateforme gauche
-            addPlatform({1000.f, 550.f}, {200.f, 30.f}); // Plateforme droite
-            addPlatform({600.f, 450.f}, {200.f, 30.f}); // Plateforme centrale
+            // Plateformes principales avec positions et tailles ajustées
+            addPlatform({600.f, 650.f}, {400.f, 20.f}); // Plateforme de départ
+            addPlatform({200.f, 550.f}, {200.f, 20.f}); // Plateforme gauche
+            addPlatform({1000.f, 550.f}, {200.f, 20.f}); // Plateforme droite
+            addPlatform({600.f, 450.f}, {200.f, 20.f}); // Plateforme centrale
             
             // Ennemis
             addEnemy({300.f, 500.f}, "BlueSlime");
@@ -82,45 +82,57 @@ void LevelSystem::draw(sf::RenderWindow& window) {
         auto collider = ecsManager->getComponent<ColliderComponent>(platform);
         
         if (transform && collider) {
-            // Dessiner la plateforme
+            const sf::Vector2f& position = transform->getPosition();
+            const sf::Vector2f& size = collider->getSize();
+
+            // Créer un rectangle pour la plateforme
             sf::RectangleShape platformShape;
-            platformShape.setSize(collider->getSize());
-            platformShape.setPosition(transform->getPosition());
+            platformShape.setSize(size);
+            platformShape.setPosition(position);
             platformShape.setFillColor(sf::Color(100, 100, 100));
+            
+            // Mettre à jour la position du collider pour qu'elle corresponde au transform
+            collider->setPosition(position.x, position.y);
+            collider->setBoundingBox(sf::FloatRect(position, size));
+            
             window.draw(platformShape);
 
-            // Dessiner le collider (pour le debug)
+            // Dessiner le collider en rouge semi-transparent
             sf::RectangleShape colliderShape;
             const sf::FloatRect& bounds = collider->getBoundingBox();
-            colliderShape.setPosition(sf::Vector2f(bounds.position.x, bounds.position.y));
             colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
-            colliderShape.setFillColor(sf::Color::Transparent);
-            colliderShape.setOutlineColor(sf::Color::Blue);
-            colliderShape.setOutlineThickness(1.f);
+            colliderShape.setPosition(bounds.position);
+            colliderShape.setFillColor(sf::Color(255, 0, 0, 128));
+            colliderShape.setOutlineColor(sf::Color::Red);
+            colliderShape.setOutlineThickness(1.0f);
             window.draw(colliderShape);
+
+            // Afficher les coordonnées pour le debug
+            std::cout << "Platform - Transform pos: (" << position.x << ", " << position.y 
+                      << "), Collider pos: (" << bounds.position.x << ", " << bounds.position.y 
+                      << "), Size: " << bounds.size.x << "x" << bounds.size.y << std::endl;
         }
     }
 
     // Dessiner les ennemis
     for (auto enemy : enemies) {
-        auto transform = ecsManager->getComponent<Transform>(enemy);
         auto sprite = ecsManager->getComponent<SpriteComponent>(enemy);
         auto collider = ecsManager->getComponent<ColliderComponent>(enemy);
         
-        if (transform && sprite) {
+        if (sprite) {
             window.draw(sprite->getSprite());
-        }
-        
-        // Dessiner le collider des ennemis (pour le debug)
-        if (collider) {
-            sf::RectangleShape colliderShape;
-            const sf::FloatRect& bounds = collider->getBoundingBox();
-            colliderShape.setPosition(sf::Vector2f(bounds.position.x, bounds.position.y));
-            colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
-            colliderShape.setFillColor(sf::Color::Transparent);
-            colliderShape.setOutlineColor(sf::Color::Red);
-            colliderShape.setOutlineThickness(1.f);
-            window.draw(colliderShape);
+            
+            // Dessiner le collider des ennemis en bleu semi-transparent
+            if (collider) {
+                sf::RectangleShape colliderShape;
+                const sf::FloatRect& bounds = collider->getBoundingBox();
+                colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
+                colliderShape.setPosition(bounds.position);
+                colliderShape.setFillColor(sf::Color(0, 0, 255, 128));
+                colliderShape.setOutlineColor(sf::Color::Blue);
+                colliderShape.setOutlineThickness(1.0f);
+                window.draw(colliderShape);
+            }
         }
     }
 }
@@ -141,21 +153,24 @@ void LevelSystem::addEnemy(const sf::Vector2f& position, const std::string& type
 }
 
 void LevelSystem::createPlatform(const PlatformData& data) {
-    Entity* platform = ecsManager->createEntity("PlayerPlatform"); // Important: utiliser le même nom que dans PlayerScript
+    Entity* platform = ecsManager->createEntity("PlayerPlatform");
     
     // Ajouter le composant de transformation
     auto transform = ecsManager->addComponent<Transform>(platform);
     transform->setPosition(data.position.x, data.position.y);
-
-    // Ajouter le collider
+    
+    // Ajouter le collider avec les dimensions exactes de la plateforme
     auto collider = ecsManager->addComponent<ColliderComponent>(platform);
     collider->setPosition(data.position.x, data.position.y);
     collider->setSize(data.size.x, data.size.y);
+    
+    // S'assurer que le boundingBox est correctement initialisé
     collider->setBoundingBox(sf::FloatRect(data.position, data.size));
-
-    std::cout << "Platform created at: " << data.position.x << ", " << data.position.y 
-              << " with size: " << data.size.x << "x" << data.size.y << std::endl;
-
+    
+    std::cout << "Plateforme créée - Position: (" << data.position.x << ", " 
+              << data.position.y << "), Taille: " << data.size.x 
+              << "x" << data.size.y << std::endl;
+    
     platforms.push_back(platform);
 }
 
