@@ -16,6 +16,9 @@ namespace AnimationData {
         return "../../res/ProjetLibreMain/TestLv.png";
     }
 
+    inline std::string getBackgroundSprite() {
+        return "../../res/ProjetLibreMain/Background.png";
+    }
 
     // Slime Idle Animation (12 frames)
     inline std::vector<sf::IntRect> getSlimeIdleFrames() {

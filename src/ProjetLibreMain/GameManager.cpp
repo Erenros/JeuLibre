@@ -23,6 +23,10 @@ GameManager::GameManager()
 	if (!hellStageTexture.loadFromFile(AnimationData::getLevelSprite())) {
 		std::cerr << "Erreur: Impossible de charger la texture du HellStage" << std::endl;
 	}
+
+	if (!backgroundTexrure.loadFromFile(AnimationData::getBackgroundSprite())) {
+		std::cerr << "Erreur: Impossible de charger la texture du Background" << std::endl;
+	}
 }
 
 GameManager::~GameManager() {
@@ -51,7 +55,7 @@ void GameManager::OnInit() {
 	interfaceSystem = new InterfaceSystem(mFont);
 	interfaceSystem->init();
 	interfaceSystem->setPlayerStatsTexture(blackWizardTexture);
-	
+
 	// Configurer l'animation du sprite du joueur pour la fenêtre de stats
 	std::vector<sf::IntRect> idleFrames = AnimationData::getBlackWizardIdleFrames();
 	if (!idleFrames.empty()) {
@@ -72,6 +76,18 @@ void GameManager::OnInit() {
 	HellStage.setTexture(hellStageTexture, true);
 	HellStage.setPosition(0.f, 0.f);
 	std::cout << "Position Hell Stage: " << HellStage.getSprite().getPosition().x << ", " << HellStage.getSprite().getPosition().y << std::endl;
+
+	std::cout << "Application de la texture du Hell Stage..." << std::endl;
+	Background.setTexture(backgroundTexrure, true);
+	Background.setPosition(0.f, 0.f);
+	std::cout << "Position Hell Stage: " << Background.getSprite().getPosition().x << ", " << Background.getSprite().getPosition().y << std::endl;
+
+	sf::Vector2u windowSize = window.getSize();
+	sf::Vector2u textureSize = backgroundTexrure.getSize();
+	Background.setScale(
+		static_cast<float>(windowSize.x) / textureSize.x,
+		static_cast<float>(windowSize.y) / textureSize.y
+	);
 
 	// Puis charger les animations
 	std::cout << "\n=== Configuration des animations ===" << std::endl;
@@ -334,11 +350,28 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 
 void GameManager::Draw(const TimerSystem& gt) {
 	window.clear(sf::Color::Black);
+	window.draw(Background.getSprite());
 
 	if (hellstage) {
 		auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);
 		if (hellStageSprite) {
 			window.draw(hellStageSprite->getSprite());
+		}
+	}
+
+	if (player) {
+		auto playerCollider = gameManager->getComponent<ColliderComponent>(player);
+		if (playerCollider) {
+			const sf::FloatRect& playerBounds = playerCollider->getBoundingBox();
+
+			sf::RectangleShape playerHitbox;
+			playerHitbox.setPosition(sf::Vector2f(playerBounds.position.x, playerBounds.position.y));
+			playerHitbox.setSize(sf::Vector2f(playerBounds.size.x, playerBounds.size.y));
+			playerHitbox.setFillColor(sf::Color::Transparent);
+			playerHitbox.setOutlineColor(sf::Color::Red);
+			playerHitbox.setOutlineThickness(1.f);
+
+			window.draw(playerHitbox);
 		}
 	}
 
@@ -348,7 +381,9 @@ void GameManager::Draw(const TimerSystem& gt) {
 	// Dessin du joueur
 	if (player) {
 		auto playerSprite = gameManager->getComponent<SpriteComponent>(player);
+		auto playerCollider = gameManager->getComponent<ColliderComponent>(player);
 		if (playerSprite) {
+			playerCollider->updateFromSprite(playerSprite->getSprite());
 			window.draw(playerSprite->getSprite());
 		}
 	}
@@ -385,7 +420,7 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 
 	// Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
 	float initialPosX = 600.0f;
-	float initialPosY = 405.0f;
+	float initialPosY = 455.0f;
 
 	// Ajouter le composant de transformation
 	auto playerTransform = ecsManager->addComponent<Transform>(player);
@@ -427,7 +462,7 @@ Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
 	std::cout << "Creating HellStage..." << std::endl;
 	hellstage = ecsManager->createEntity("HellStage");
 
-	float initialPosX = 0.0f;
+	float initialPosX = 100.0f;
 	float initialPosY = -300.0f;
 
 	auto hellstageTransform = ecsManager->addComponent<Transform>(hellstage);
@@ -437,19 +472,14 @@ Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
 	hellstageSprite->setTexture(hellStageTexture, true);
 	hellstageSprite->setPosition(initialPosX, initialPosY);
 
-	//sf::Vector2u textureSize = hellStageTexture.getSize();
+	sf::Vector2u textureSize = hellStageTexture.getSize();
 
 	auto hellstageCollider = ecsManager->addComponent<ColliderComponent>(hellstage);
-	hellstageCollider->setCollisionMode(CollisionMode::ColorBased);
+	hellstageCollider->setCollisionMode(CollisionMode::AABB);
 
 	hellstageCollider->updateFromSprite(hellstageSprite->getSprite());
 
 	std::vector<sf::Color> allowedColors = { sf::Color::Blue };
-
-	if (!hellstageCollider->loadColorCollisionDataFromTexture(hellStageTexture, allowedColors))
-	{
-		std::cerr << "Erreur : Impossible de charger les données de collision pour le HellStage." << std::endl;
-	}
 
 	HellStageScript* stageScript = ecsManager->addScript<HellStageScript>(hellstage);
 	stageScript->start();
