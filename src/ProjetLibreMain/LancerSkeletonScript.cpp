@@ -1,0 +1,105 @@
+#include "pch.h"
+#include "LeechScript.h"
+#include <cstdlib>
+#include <ctime>
+
+LeechScript::LeechScript() 
+    : transform(nullptr), rigidbody(nullptr), damage(nullptr), movingRight(true), isDead(false), health(100), attackCooldown(0.0f), attackRange(1.5f), attackDamage(10) {}
+
+void LeechScript::start()
+{
+    transform = ecsManager->getComponent<Transform>(attachedEntity); // Retrieve the Transform component
+    rigidbody = ecsManager->addComponent<RigidBody>(attachedEntity); // Add the RigidBody component
+    damage = ecsManager->addComponent<Damage>(attachedEntity); // Add the Damage component
+    srand(static_cast<unsigned int>(time(0))); // Initialize rand() with the current time
+}
+
+void LeechScript::update()
+{
+    if (isDead) {
+        // The leech is dead, do nothing
+        std::cout << "The leech is dead!" << std::endl;
+        return;
+    }
+
+    float moveSpeed = 0.3f;  // Horizontal movement speed
+    float attackProbability = 0.2f;  // Probability of attack (e.g., 20%)
+
+    // Horizontal movement (left/right)
+    Vector2 position = rigidbody->getPosition();
+    if (movingRight) {
+        position.x += moveSpeed;
+    }
+    else {
+        position.x -= moveSpeed;
+    }
+    rigidbody->setPosition(position);
+
+    // Change direction if necessary
+    if (position.x > 50.0f) {
+        movingRight = false;
+    }
+    else if (position.x < -50.0f) {
+        movingRight = true;
+    }
+
+    // Handle attack
+    attackCooldown -= 1.0f; // Reduce attack cooldown each frame
+
+    if (attackCooldown <= 0.0f) {
+        // Random attack with a probability
+        float attackChance = static_cast<float>(rand()) / RAND_MAX;  // Number between 0 and 1
+        if (attackChance <= attackProbability) {
+            attack();  // Attack if the probability is met
+        }
+    }
+
+    // Update the transform position to match the rigidbody position
+    transform->setPosition(position.x, position.y);
+
+    // Debugging: display the position
+    std::cout << "Leech position: ("
+        << transform->getPosition().x << ", " << transform->getPosition().y << ")" << std::endl;
+}
+
+void LeechScript::attack()
+{
+    std::cout << "The leech attacks!" << std::endl;
+    // The leech attacks if the enemy is within a given range
+    // Example: check the distance to the enemy (requires enemy position, here as an example)
+
+    float distanceToEnemy = abs(transform->getPosition().x - playerPosition.x); // Example enemy at a certain position
+
+    if (distanceToEnemy <= attackRange) {
+        // The enemy is within range, deal damage
+        std::cout << "The enemy is within range! Damage dealt: " << attackDamage << std::endl;
+        // Deal damage to the enemy (you can use another component to manage enemies)
+        // enemy->takeDamage(attackDamage);
+        attackCooldown = 2.0f;  // Cooldown before being able to attack again
+    }
+    else {
+        std::cout << "The enemy is too far to attack." << std::endl;
+    }
+}
+
+void LeechScript::takeDamage(int damageAmount)
+{
+    if (isDead) return;
+
+    int currentDamage = damage->GetValue();
+    damage->SetValue(currentDamage + damageAmount);
+
+    health -= damageAmount;  // Reduce leech's health
+
+    std::cout << "The leech takes damage: " << damageAmount << " | Remaining health: " << health << std::endl;
+
+    if (health <= 0) {
+        die();  // If health is zero or less, the leech dies
+    }
+}
+
+void LeechScript::die()
+{
+    isDead = true;
+    std::cout << "The leech is dead!" << std::endl;
+}
