@@ -10,7 +10,7 @@
 
 
 GameManager::GameManager()
-	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), interfaceSystem(nullptr)
+	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), interfaceSystem(nullptr), cameraSystem(nullptr)
 {
 	// Charger les textures
 	if (!slimeTexture.loadFromFile(AnimationData::getSlimeSpritePath())) {
@@ -30,17 +30,26 @@ GameManager::~GameManager() {
 	delete mCollider2;
 	delete gameManager;
 	delete interfaceSystem;
+	delete cameraSystem;
 
 	mCollider = nullptr;
 	mCollider2 = nullptr;
 	gameManager = nullptr;
 	interfaceSystem = nullptr;
+	cameraSystem = nullptr;
 }
 
 void GameManager::OnInit() {
 	window.create(sf::VideoMode({ 1200, 720 }), "My window");
 	mTimer.Reset();
 	mTimer.Start();
+
+	// Initialiser la vue de la caméra
+	gameView = window.getDefaultView();
+	cameraSystem = new CameraSystem(gameView, gameManager);
+	cameraSystem->setDeadzone(sf::Vector2f(50.f, 50.f));
+	cameraSystem->setLerpFactor(0.05f);
+	cameraSystem->setOffset(sf::Vector2f(0.f, -100.f));
 
 	// Charger la police pour les textes
 	if (!mFont.openFromFile("../../res/SfmlMotor/Arial.ttf")) {
@@ -111,6 +120,12 @@ void GameManager::SetupECS()
 	player = CreatePlayer(gameManager);
 	blueSlime = CreateBlueSlime(gameManager);
 	playerPlatform = CreatePlayerPlatform(gameManager);
+
+	// Configurer la caméra pour suivre le joueur
+	if (cameraSystem) {
+		cameraSystem->setTarget(player);
+		cameraSystem->start();
+	}
 
 	// Démarrer les systèmes dans l'ordre
 	std::cout << "Starting systems..." << std::endl;
@@ -335,10 +350,21 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 	else {
 		pKeyPressed = false;
 	}
+
+	// Mettre à jour la caméra
+	if (cameraSystem) {
+		cameraSystem->update();
+	}
 }
 
 void GameManager::Draw(const TimerSystem& gt) {
 	window.clear(sf::Color::Black);
+	
+	// Appliquer la vue de la caméra
+	if (cameraSystem) {
+		window.setView(gameView);
+	}
+
 	window.draw(Background.getSprite());
 
 	// Dessiner la plateforme sous le joueur

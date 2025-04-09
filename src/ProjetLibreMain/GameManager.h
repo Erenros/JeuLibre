@@ -6,6 +6,7 @@
 #include "../SfmlMotor/AnimationSystem.h"
 #include "InterfaceSystem.h"
 #include "BlueSlimeScript.h"
+#include "../SfmlMotor/CameraSystem.h"
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
@@ -37,6 +38,8 @@ private:
     TimerSystem mTimer;
     SpriteComponent SpComp;
     SpriteComponent Background;
+    CameraSystem* cameraSystem;
+    sf::View gameView;
 
     Entity* player;
     Entity* blueSlime;
