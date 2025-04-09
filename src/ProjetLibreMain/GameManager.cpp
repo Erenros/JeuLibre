@@ -25,6 +25,10 @@ GameManager::GameManager()
 	if (!hellStageTexture.loadFromFile(AnimationData::getLevelSprite())) {
 		std::cerr << "Erreur: Impossible de charger la texture du HellStage" << std::endl;
 	}
+
+	if (!backgroundTexrure.loadFromFile(AnimationData::getBackgroundSprite())) {
+		std::cerr << "Erreur: Impossible de charger la texture du Background" << std::endl;
+	}
 }
 
 GameManager::~GameManager() {
@@ -146,6 +150,19 @@ void GameManager::OnInit() {
 	HellStage.setTexture(hellStageTexture, true);
 	HellStage.setPosition(0.f, 0.f);
 	std::cout << "Position Hell Stage: " << HellStage.getSprite().getPosition().x << ", " << HellStage.getSprite().getPosition().y << std::endl;
+
+	std::cout << "Application de la texture du Background..." << std::endl;
+	Background.setTexture(backgroundTexrure, true);
+	Background.setPosition(0.f, 0.f);
+	std::cout << "Position Background: " << Background.getSprite().getPosition().x << ", " << Background.getSprite().getPosition().y << std::endl;
+
+	// Redimensionner le Background pour qu'il corresponde à la taille de la fenêtre
+	sf::Vector2u windowSize = window.getSize();
+	sf::Vector2u textureSize = backgroundTexrure.getSize();
+	Background.setScale(
+		static_cast<float>(windowSize.x) / textureSize.x,
+		static_cast<float>(windowSize.y) / textureSize.y
+	);
 
 	// Puis charger les animations
 	std::cout << "\n=== Configuration des animations ===" << std::endl;
@@ -399,6 +416,7 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 
 void GameManager::Draw(const TimerSystem& gt) {
 	window.clear(sf::Color::Blue);
+	window.draw(Background.getSprite());
 
 	if (hellstage) {
 		auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);

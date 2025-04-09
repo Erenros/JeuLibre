@@ -43,6 +43,7 @@ private:
     SpriteComponent SpComp4;
     SpriteComponent SpComp5;
     SpriteComponent HellStage;
+    SpriteComponent Background;
 
     Entity* player;
     Entity* hellstage;
@@ -50,6 +51,7 @@ private:
     sf::Texture slimeTexture;
     sf::Texture blackWizardTexture;
     sf::Texture hellStageTexture;
+    sf::Texture backgroundTexrure;
 
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;
