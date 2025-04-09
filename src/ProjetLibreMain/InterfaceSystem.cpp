@@ -1,12 +1,25 @@
 #include "pch.h"
 #include "InterfaceSystem.h"
 #include <sstream>
+#include <iomanip>
 
-InterfaceSystem::InterfaceSystem(sf::Font& font) : font(font), showStatsWindow(false), 
-    statsText(nullptr), levelText(nullptr), expText(nullptr), healthText(nullptr),
-    attackText(nullptr), defenseText(nullptr), playerStatsSprite(nullptr),
-    currentFrame(0), frameTimer(0.0f), frameDuration(0.1f) {
-    init();
+InterfaceSystem::InterfaceSystem(const sf::Font& font)
+    : font(font), showStatsWindow(false), currentFrame(0), frameTimer(0.f), frameDuration(0.1f),
+    healthCircleRadius(30.f), gameView(nullptr)
+{
+    statsText = new sf::Text(font);
+    
+    levelText = new sf::Text(font);
+    
+    expText = new sf::Text(font);
+    
+    healthText = new sf::Text(font);
+    
+    attackText = new sf::Text(font);
+    
+    defenseText = new sf::Text(font);
+    
+    playerStatsSprite = nullptr;
 }
 
 InterfaceSystem::~InterfaceSystem() {
@@ -25,51 +38,171 @@ void InterfaceSystem::init() {
 }
 
 void InterfaceSystem::initStatsWindow() {
-    // Initialisation de la fenêtre de statistiques
-    statsBackground.setSize({400, 500});
-    statsBackground.setPosition({400, 110});
-    statsBackground.setFillColor(sf::Color{0, 0, 0, 230});
-    statsBackground.setOutlineColor(sf::Color::White);
-    statsBackground.setOutlineThickness(2);
+    // Configuration de la fenêtre de stats
+    statsBackground.setSize(sf::Vector2f(300.f, 400.f));
+    statsBackground.setFillColor(sf::Color(0, 0, 0, 200));
 
-    expBarBackground.setSize({300, 20});
-    expBarBackground.setPosition({450, 350});
-    expBarBackground.setFillColor(sf::Color{50, 50, 50});
+    // Configuration de la barre d'expérience
+    expBarBackground.setSize(sf::Vector2f(280.f, 20.f));
+    expBarBackground.setFillColor(sf::Color(50, 50, 50, 200));
+    expBarFill.setSize(sf::Vector2f(0.f, 20.f));
+    expBarFill.setFillColor(sf::Color(0, 255, 0, 200));
 
-    expBarFill.setSize({0, 20});
-    expBarFill.setPosition({450, 350});
-    expBarFill.setFillColor(sf::Color{0, 255, 0});
-
-    // Initialisation des textes
-    levelText = new sf::Text(font);
-    levelText->setString("Niveau: 1");
+    // Configuration des textes
+    statsText->setCharacterSize(24);
     levelText->setCharacterSize(24);
-    levelText->setFillColor(sf::Color::White);
-    levelText->setPosition({450, 300});
+    expText->setCharacterSize(20);
+    healthText->setCharacterSize(20);
+    attackText->setCharacterSize(20);
+    defenseText->setCharacterSize(20);
+}
 
-    expText = new sf::Text(font);
-    expText->setString("Experience: 0/100");
-    expText->setCharacterSize(18);
-    expText->setFillColor(sf::Color::White);
-    expText->setPosition({450, 380});
+void InterfaceSystem::initHealthCircle() {
+    healthCircle.setRadius(healthCircleRadius);
+    healthCircle.setFillColor(sf::Color::Red);
+    healthCircle.setOrigin({ healthCircleRadius, healthCircleRadius });
+    
+    healthCircleBackground.setRadius(healthCircleRadius);
+    healthCircleBackground.setFillColor(sf::Color(100, 100, 100, 200));
+    healthCircleBackground.setOrigin({ healthCircleRadius, healthCircleRadius });
+}
 
-    healthText = new sf::Text(font);
-    healthText->setString("HP: 100/100");
-    healthText->setCharacterSize(18);
-    healthText->setFillColor(sf::Color::White);
-    healthText->setPosition({450, 420});
+void InterfaceSystem::updateInterfacePositions() {
+    if (!gameView) return;
 
-    attackText = new sf::Text(font);
-    attackText->setString("Att: 10");
-    attackText->setCharacterSize(18);
-    attackText->setFillColor(sf::Color::White);
-    attackText->setPosition({450, 450});
+    // Utiliser la vue HUD pour le positionnement fixe
+    sf::Vector2f hudSize = hudView.getSize();
+    
+    // Positionner l'indicateur de vie en haut à gauche
+    healthCirclePosition = {50.f, 50.f};
+    healthCircle.setPosition(healthCirclePosition);
+    healthCircleBackground.setPosition(healthCirclePosition);
+    
+    // Positionner la fenêtre de stats au centre si elle est visible
+    if (showStatsWindow) {
+        // Calculer la position centrale
+        float statsWidth = statsBackground.getSize().x;
+        float statsHeight = statsBackground.getSize().y;
+        sf::Vector2f statsPos{
+            (hudSize.x - statsWidth) / 2.f,
+            (hudSize.y - statsHeight) / 2.f
+        };
+        
+        statsBackground.setPosition(statsPos);
+        
+        sf::Vector2f expBarPos = statsPos;
+        expBarPos.x += 10.f;
+        expBarPos.y += 360.f;
+        expBarBackground.setPosition(expBarPos);
+        expBarFill.setPosition(expBarPos);
+        
+        // Positionner les textes avec un espacement fixe
+        float baseY = statsPos.y + 20.f;
+        float spacing = 30.f;
+        
+        sf::Vector2f textPos = {statsPos.x + 10.f, statsPos.y};
+        statsText->setPosition(textPos);
+        
+        textPos.y = baseY;
+        levelText->setPosition(textPos);
+        
+        textPos.y = baseY + spacing;
+        expText->setPosition(textPos);
+        
+        textPos.y = baseY + spacing * 2;
+        healthText->setPosition(textPos);
+        
+        textPos.y = baseY + spacing * 3;
+        attackText->setPosition(textPos);
+        
+        textPos.y = baseY + spacing * 4;
+        defenseText->setPosition(textPos);
+        
+        if (playerStatsSprite) {
+            sf::Vector2f spritePos = {statsPos.x + 150.f, statsPos.y + 200.f};
+            playerStatsSprite->setPosition(spritePos);
+        }
+    }
+}
 
-    defenseText = new sf::Text(font);
-    defenseText->setString("Def: 5");
-    defenseText->setCharacterSize(18);
-    defenseText->setFillColor(sf::Color::White);
-    defenseText->setPosition({450, 480});
+void InterfaceSystem::update(Life* lifeComponent, float deltaTime) {
+    if (!lifeComponent) return;
+
+    // Mettre à jour les positions de l'interface
+    updateInterfacePositions();
+
+    // Mettre à jour l'animation du sprite du joueur
+    updatePlayerAnimation(deltaTime);
+
+    // Mettre à jour l'indicateur de vie
+    float healthPercent = static_cast<float>(lifeComponent->getCurrentHealth()) / lifeComponent->getMaxHealth();
+    healthCircle.setScale({1.f, healthPercent});
+
+    if (showStatsWindow) {
+        // Mettre à jour les textes
+        std::stringstream ss;
+        
+        ss << "Statistiques du joueur";
+        statsText->setString(ss.str());
+        ss.str("");
+        
+        ss << "Niveau: " << lifeComponent->getLevel();
+        levelText->setString(ss.str());
+        ss.str("");
+        
+        ss << "Exp: " << lifeComponent->getExperience() << "/" << lifeComponent->getExperienceToNextLevel();
+        expText->setString(ss.str());
+        ss.str("");
+        
+        ss << "Vie: " << lifeComponent->getCurrentHealth() << "/" << lifeComponent->getMaxHealth();
+        healthText->setString(ss.str());
+        ss.str("");
+        
+        ss << "Attaque: " << lifeComponent->getAttack();
+        attackText->setString(ss.str());
+        ss.str("");
+        
+        ss << "Défense: " << lifeComponent->getDefense();
+        defenseText->setString(ss.str());
+
+        // Mettre à jour la barre d'expérience
+        float expPercent = static_cast<float>(lifeComponent->getExperience()) / lifeComponent->getExperienceToNextLevel();
+        expBarFill.setSize(sf::Vector2f(expBarBackground.getSize().x * expPercent, expBarBackground.getSize().y));
+    }
+}
+
+void InterfaceSystem::draw(sf::RenderWindow& window) {
+    if (!gameView) return;
+
+    // Sauvegarder la vue actuelle
+    sf::View currentView = window.getView();
+
+    // Créer une vue fixe pour l'interface
+    hudView = window.getDefaultView();
+    window.setView(hudView);
+
+    // Dessiner l'indicateur de vie
+    window.draw(healthCircleBackground);
+    window.draw(healthCircle);
+
+    if (showStatsWindow) {
+        window.draw(statsBackground);
+        window.draw(expBarBackground);
+        window.draw(expBarFill);
+        window.draw(*statsText);
+        window.draw(*levelText);
+        window.draw(*expText);
+        window.draw(*healthText);
+        window.draw(*attackText);
+        window.draw(*defenseText);
+        
+        if (playerStatsSprite) {
+            window.draw(*playerStatsSprite);
+        }
+    }
+
+    // Restaurer la vue du jeu
+    window.setView(currentView);
 }
 
 void InterfaceSystem::setPlayerStatsTexture(const sf::Texture& texture) {
@@ -83,22 +216,6 @@ void InterfaceSystem::setPlayerStatsTexture(const sf::Texture& texture) {
     }
 }
 
-void InterfaceSystem::initHealthCircle() {
-    // Initialisation de l'indicateur de vie circulaire
-    healthCircleRadius = 30.0f;
-    healthCirclePosition = sf::Vector2f{50.0f, 50.0f};
-    
-    healthCircle.setRadius(healthCircleRadius);
-    healthCircle.setPosition(healthCirclePosition);
-    healthCircle.setFillColor(sf::Color::Red);
-    healthCircle.setOrigin({healthCircleRadius, healthCircleRadius});
-    
-    healthCircleBackground.setRadius(healthCircleRadius);
-    healthCircleBackground.setPosition(healthCirclePosition);
-    healthCircleBackground.setFillColor(sf::Color{0, 0, 0, 128});
-    healthCircleBackground.setOrigin({healthCircleRadius, healthCircleRadius});
-}
-
 void InterfaceSystem::updatePlayerAnimation(float deltaTime) {
     if (!idleFrames.empty() && playerStatsSprite) {
         frameTimer += deltaTime;
@@ -110,64 +227,6 @@ void InterfaceSystem::updatePlayerAnimation(float deltaTime) {
     }
 }
 
-void InterfaceSystem::update(Life* lifeComponent, float deltaTime) {
-    if (lifeComponent) {
-        float healthPercent = static_cast<float>(lifeComponent->GetValue()) / lifeComponent->getMaxHealth();
-        healthCircle.setScale({healthPercent, healthPercent});
-
-        // Mise à jour des textes de statistiques
-        if (showStatsWindow) {
-            std::stringstream ss;
-            
-            ss << "Niveau: " << lifeComponent->getLevel();
-            levelText->setString(ss.str());
-
-            ss.str("");
-            ss << "Exp: " << lifeComponent->getExperience() << "/" << lifeComponent->getExperienceToNextLevel();
-            expText->setString(ss.str());
-
-            float expPercentage = static_cast<float>(lifeComponent->getExperience()) / lifeComponent->getExperienceToNextLevel();
-            expBarFill.setSize({300 * expPercentage, 20});
-
-            ss.str("");
-            ss << "HP: " << lifeComponent->GetValue() << "/" << lifeComponent->getMaxHealth();
-            healthText->setString(ss.str());
-
-            ss.str("");
-            ss << "Att: " << lifeComponent->getAttack();
-            attackText->setString(ss.str());
-
-            ss.str("");
-            ss << "Def: " << lifeComponent->getDefense();
-            defenseText->setString(ss.str());
-
-            // Mettre à jour l'animation du sprite du joueur
-            updatePlayerAnimation(deltaTime);
-        }
-    }
-}
-
-void InterfaceSystem::draw(sf::RenderWindow& window) {
-    // Dessin de l'indicateur de vie
-    window.draw(healthCircleBackground);
-    window.draw(healthCircle);
-
-    // Dessin de la fenêtre de statistiques si elle est visible
-    if (showStatsWindow) {
-        window.draw(statsBackground);
-        window.draw(expBarBackground);
-        window.draw(expBarFill);
-        window.draw(*levelText);
-        window.draw(*expText);
-        window.draw(*healthText);
-        window.draw(*attackText);
-        window.draw(*defenseText);
-        if (playerStatsSprite) {
-            window.draw(*playerStatsSprite);
-        }
-    }
-}
-
 void InterfaceSystem::toggleStatsWindow() {
     showStatsWindow = !showStatsWindow;
-} 
+}

@@ -18,7 +18,7 @@ private:
     sf::Text* defenseText;
     sf::Sprite* playerStatsSprite;
     sf::Texture playerStatsTexture;
-    sf::Font& font;
+    const sf::Font& font;
 
     // Indicateur de vie circulaire
     sf::CircleShape healthCircle;
@@ -32,21 +32,27 @@ private:
     float frameTimer;
     float frameDuration;
 
+    // Vue de la caméra
+    const sf::View* gameView;
+    sf::View hudView;
+
     // Méthodes d'initialisation privées
     void initStatsWindow();
     void initHealthCircle();
     void updatePlayerAnimation(float deltaTime);
+    void updateInterfacePositions();
 
 public:
-    InterfaceSystem(sf::Font& font);
+    InterfaceSystem(const sf::Font& font);
     ~InterfaceSystem();
 
     void init();
-    void update(Life* lifeComponent, float deltaTime);
+    void update(Life* playerLife, float deltaTime);
     void draw(sf::RenderWindow& window);
     void toggleStatsWindow();
     bool isStatsWindowVisible() const { return showStatsWindow; }
     void setPlayerStatsSprite(sf::Sprite* sprite) { playerStatsSprite = sprite; }
     void setPlayerStatsTexture(const sf::Texture& texture);
     void setPlayerIdleFrames(const std::vector<sf::IntRect>& frames) { idleFrames = frames; }
+    void setGameView(const sf::View* view) { gameView = view; }
 }; 

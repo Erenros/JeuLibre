@@ -58,6 +58,7 @@ void GameManager::OnInit() {
 
 	// Initialiser le système d'interface
 	interfaceSystem = new InterfaceSystem(mFont);
+	interfaceSystem->setGameView(&gameView);
 	interfaceSystem->init();
 	interfaceSystem->setPlayerStatsTexture(blackWizardTexture);
 
