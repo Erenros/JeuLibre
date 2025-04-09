@@ -10,9 +10,7 @@
 
 
 GameManager::GameManager()
-	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), showStatsWindow(false),
-	statsText(nullptr), levelText(nullptr), expText(nullptr), healthText(nullptr),
-	attackText(nullptr), defenseText(nullptr), playerStatsSprite(nullptr)
+	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), interfaceSystem(nullptr)
 {
 	// Charger les textures
 	if (!slimeTexture.loadFromFile(AnimationData::getSlimeSpritePath())) {
@@ -31,24 +29,12 @@ GameManager::~GameManager() {
 	delete mCollider;
 	delete mCollider2;
 	delete gameManager;
-	delete statsText;
-	delete levelText;
-	delete expText;
-	delete healthText;
-	delete attackText;
-	delete defenseText;
-	delete playerStatsSprite;
+	delete interfaceSystem;
 
 	mCollider = nullptr;
 	mCollider2 = nullptr;
 	gameManager = nullptr;
-	statsText = nullptr;
-	levelText = nullptr;
-	expText = nullptr;
-	healthText = nullptr;
-	attackText = nullptr;
-	defenseText = nullptr;
-	playerStatsSprite = nullptr;
+	interfaceSystem = nullptr;
 }
 
 void GameManager::OnInit() {
@@ -61,57 +47,16 @@ void GameManager::OnInit() {
 		std::cerr << "Erreur: Impossible de charger la police" << std::endl;
 	}
 
-	// Initialiser la fenêtre de statistiques
-	statsBackground.setSize(sf::Vector2f(400, 500));
-	statsBackground.setPosition({ 400, 110 });
-	statsBackground.setFillColor(sf::Color(0, 0, 0, 230));
-	statsBackground.setOutlineColor(sf::Color::White);
-	statsBackground.setOutlineThickness(2);
-
-	expBarBackground.setSize(sf::Vector2f(300, 20));
-	expBarBackground.setPosition({ 450, 350 });
-	expBarBackground.setFillColor(sf::Color(50, 50, 50));
-
-	expBarFill.setSize(sf::Vector2f(0, 20));
-	expBarFill.setPosition({ 450, 350 });
-	expBarFill.setFillColor(sf::Color(0, 255, 0));
-
-	// Initialiser les textes
-	levelText = new sf::Text(mFont);
-	levelText->setString("Niveau: 1");
-	levelText->setCharacterSize(24);
-	levelText->setFillColor(sf::Color::White);
-	levelText->setPosition({ 450, 300 });
-
-	expText = new sf::Text(mFont);
-	expText->setString("Experience: 0/100");
-	expText->setCharacterSize(18);
-	expText->setFillColor(sf::Color::White);
-	expText->setPosition({ 450, 380 });
-
-	healthText = new sf::Text(mFont);
-	healthText->setString("HP: 100/100");
-	healthText->setCharacterSize(18);
-	healthText->setFillColor(sf::Color::White);
-	healthText->setPosition({ 450, 420 });
-
-	attackText = new sf::Text(mFont);
-	attackText->setString("Att: 10");
-	attackText->setCharacterSize(18);
-	attackText->setFillColor(sf::Color::White);
-	attackText->setPosition({ 450, 450 });
-
-	defenseText = new sf::Text(mFont);
-	defenseText->setString("Def: 5");
-	defenseText->setCharacterSize(18);
-	defenseText->setFillColor(sf::Color::White);
-	defenseText->setPosition({ 450, 480 });
-
-	// Initialiser le sprite du joueur pour la fenêtre de stats
-	playerStatsTexture = blackWizardTexture;
-	playerStatsSprite = new sf::Sprite(playerStatsTexture);
-	playerStatsSprite->setPosition({ 550, 150 });
-	playerStatsSprite->setScale({ 2.0f, 2.0f });
+	// Initialiser le système d'interface
+	interfaceSystem = new InterfaceSystem(mFont);
+	interfaceSystem->init();
+	interfaceSystem->setPlayerStatsTexture(blackWizardTexture);
+	
+	// Configurer l'animation du sprite du joueur pour la fenêtre de stats
+	std::vector<sf::IntRect> idleFrames = AnimationData::getBlackWizardIdleFrames();
+	if (!idleFrames.empty()) {
+		interfaceSystem->setPlayerIdleFrames(idleFrames);
+	}
 
 	std::cout << "=== Chargement des textures ===" << std::endl;
 
@@ -304,16 +249,10 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 			lKeyPressed = false;
 		}
 
-		// Toggle de la fenêtre de statistiques avec la touche P
-		static bool pKeyPressed = false;
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::P)) {
-			if (!pKeyPressed) {
-				pKeyPressed = true;
-				ToggleStatsWindow();
-			}
-		}
-		else {
-			pKeyPressed = false;
+		// Mise à jour de l'interface
+		auto lifeComponent = gameManager->getComponent<Life>(player);
+		if (lifeComponent) {
+			interfaceSystem->update(lifeComponent, gt.DeltaTime());
 		}
 	}
 
@@ -334,6 +273,29 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 		Entity entityA("Player", 1);
 		Entity entityB("Obstacle", 2);
 		CollisionEvent collisionEvent(&entityA, &entityB);
+	}
+
+	// Mise à jour de l'indicateur de vie
+	if (player)
+	{
+		auto lifeComponent = gameManager->getComponent<Life>(player);
+		if (lifeComponent)
+		{
+			float healthPercent = static_cast<float>(lifeComponent->GetValue()) / lifeComponent->getMaxHealth();
+			healthCircle.setScale({healthPercent, healthPercent});
+		}
+	}
+
+	// Toggle de la fenêtre de statistiques avec la touche P
+	static bool pKeyPressed = false;
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::P)) {
+		if (!pKeyPressed) {
+			pKeyPressed = true;
+			interfaceSystem->toggleStatsWindow();
+		}
+	}
+	else {
+		pKeyPressed = false;
 	}
 }
 
@@ -382,6 +344,13 @@ void GameManager::Draw(const TimerSystem& gt) {
 	if (showStatsWindow && player) {
 		DrawStatsWindow();
 	}
+
+	// Dessin de l'indicateur de vie
+	window.draw(healthCircleBackground);
+	window.draw(healthCircle);
+
+	// Dessiner l'interface
+	interfaceSystem->draw(window);
 
 	window.display();
 }
