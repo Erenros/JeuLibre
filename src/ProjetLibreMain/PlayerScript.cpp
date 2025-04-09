@@ -10,7 +10,7 @@
 #include "TimerSystem.h"
 #include "AnimationData.h"
 
-PlayerScript::PlayerScript() : transform(nullptr), movingRight(true), verticalSpeed(0.0f), onGround(true), isDead(false),
+PlayerScript::PlayerScript() : transform(nullptr), movingRight(true), verticalSpeed(0.0f), onGround(false), isDead(false),
 isRunning(false), attackCooldown(0.0f), attackRange(2.0f), attackDamage(10), jumpRequested(false), experienceGained(0) {
 }
 
@@ -35,6 +35,24 @@ void PlayerScript::start()
 	stateMachine->start();
 }
 
+void PlayerScript::applyGravity(float deltaTime) {
+	if (!onGround) {
+		verticalSpeed += gravity * deltaTime;
+		if (verticalSpeed > maxFallSpeed) {
+			verticalSpeed = maxFallSpeed;
+		}
+		transform->position.y += verticalSpeed * deltaTime;
+	}
+}
+
+void PlayerScript::checkGroundCollision() {
+	if (transform->position.y >= groundLevel) {
+		transform->position.y = groundLevel;
+		verticalSpeed = 0;
+		onGround = true;
+	}
+}
+
 void PlayerScript::update()
 {
 	if (stateMachine) {
@@ -47,6 +65,15 @@ void PlayerScript::update()
 			if (attackCooldown > 0.0f) {
 				attackCooldown -= deltaTime;
 			}
+
+			// Gestion du saut
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) && onGround) {
+				verticalSpeed = -jumpForce;
+				onGround = false;
+			}
+
+			applyGravity(deltaTime);
+			checkGroundCollision();
 			
 			// Vérifier les touches de déplacement pour le debug
 			static float debugTimer = 0.0f;
@@ -61,18 +88,9 @@ void PlayerScript::update()
 					std::cout << "DEBUG: Touche D enfoncee" << std::endl;
 				}
 				
-				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)) {
-					std::cout << "DEBUG: Touche Espace enfoncee" << std::endl;
-				}
-				
 				if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)) {
 					std::cout << "DEBUG: Touche E enfoncee" << std::endl;
 				}
-				
-				//if (transform) {
-				//	std::cout << "DEBUG: Position du joueur: (" << transform->getPosition().x 
-				//			  << ", " << transform->getPosition().y << ")" << std::endl;
-				//}
 			}
 		}
 	}

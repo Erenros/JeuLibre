@@ -25,6 +25,15 @@ private:
     int attackDamage;
     int experienceGained;
 
+    // Variables pour la physique
+    const float gravity = 980.0f; // pixels par seconde au carré
+    const float maxFallSpeed = 1000.0f; // vitesse de chute maximale
+    const float groundLevel = 800.0f; // position Y du sol
+    const float jumpForce = 500.0f;
+
+    void applyGravity(float deltaTime);
+    void checkGroundCollision();
+
 public:
     PlayerScript();
     void start() override;
