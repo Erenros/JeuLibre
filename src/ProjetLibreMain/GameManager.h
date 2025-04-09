@@ -5,6 +5,7 @@
 #include "MovementSyncSystem.h"
 #include "../SfmlMotor/AnimationSystem.h"
 #include "HellStageScript.h"
+#include "InterfaceSystem.h"
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
@@ -38,10 +39,7 @@ private:
 
     TimerSystem mTimer;
     SpriteComponent SpComp;
-    SpriteComponent SpComp2;
-    SpriteComponent SpComp3;
-    SpriteComponent SpComp4;
-    SpriteComponent SpComp5;
+ 
     SpriteComponent HellStage;
     SpriteComponent Background;
 
@@ -78,4 +76,12 @@ private:
     sf::Text* defenseText;
     sf::Sprite* playerStatsSprite;
     sf::Texture playerStatsTexture;
+
+    // Variables pour l'indicateur de vie circulaire
+    sf::CircleShape healthCircle;
+    sf::CircleShape healthCircleBackground;
+    float healthCircleRadius;
+    sf::Vector2f healthCirclePosition;
+
+    InterfaceSystem* interfaceSystem;
 };
