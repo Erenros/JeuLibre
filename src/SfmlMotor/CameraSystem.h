@@ -1,4 +1,5 @@
 #pragma once
+
 #include "SystemInterface.h"
 #include "ECS_Manager.h"
 #include "CameraComponent.h"
@@ -11,21 +12,8 @@ private:
     sf::RenderWindow* window;
 
 public:
-    CameraSystem(ECS_Manager* manager, sf::RenderWindow* win)
-        : ecsManager(manager), window(win) {
-    }
+    CameraSystem(ECS_Manager* manager, sf::RenderWindow* win);
+    virtual ~CameraSystem();
 
-    virtual ~CameraSystem() = default;
-
-    void update() override {
-        const std::vector<Entity*>& entities = ecsManager->getAllEntities();
-        for (Entity* entity : entities) {
-            CameraComponent* camComp = ecsManager->getComponent<CameraComponent>(entity);
-            if (camComp && camComp->getTarget()) {
-                sf::Vector2f targetPos = camComp->getTarget()->position;
-                camComp->getView().setCenter(targetPos + camComp->getOffset());
-                window->setView(camComp->getView());
-            }
-        }
-    }
+    virtual void update() override;
 };
