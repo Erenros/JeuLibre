@@ -514,7 +514,7 @@ Entity* GameManager::CreateHellStage(ECS_Manager* ecsManager)
 	hellstage = ecsManager->createEntity("HellStage");
 
 	float initialPosX = 0.0f;
-	float initialPosY = -350.0f;
+	float initialPosY = -300.0f;
 
 	auto hellstageTransform = ecsManager->addComponent<Transform>(hellstage);
 	hellstageTransform->setPosition(initialPosX, initialPosY);
