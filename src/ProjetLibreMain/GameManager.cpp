@@ -48,7 +48,7 @@ void GameManager::OnInit() {
 
 	// Initialiser la vue de la caméra avec un zoom arrière
 	gameView = window.getDefaultView();
-	gameView.zoom(1.0f); // Dézoomer pour voir plus de contenu
+	gameView.zoom(0.9f); // Dézoomer pour voir plus de contenu
 	
 	cameraSystem = new CameraSystem(gameView, gameManager);
 	cameraSystem->setDeadzone(sf::Vector2f(100.f, 100.f)); // Augmenter la deadzone pour une vue plus stable
@@ -593,7 +593,7 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
     player = ecsManager->createEntity("Player");
 
 	// Position initiale du joueur
-	float initialPosX = 600.0f;
+	float initialPosX = 300.0f;
 	float initialPosY = 250.0f;
 
     auto playerTransform = ecsManager->addComponent<Transform>(player);
@@ -619,11 +619,10 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	
 	playerCollider->setSize(colliderWidth, colliderHeight);
 	playerCollider->setPosition(initialPosX, initialPosY);
-	playerCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY}, 
-											   {colliderWidth, colliderHeight}));
+	playerCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY},{colliderWidth, colliderHeight}));
 
-	std::cout << "Player collider initialized - Size: " << colliderWidth << "x" << colliderHeight 
-			  << ", Position: (" << initialPosX << ", " << initialPosY << ")" << std::endl;
+	/*std::cout << "Player collider initialized - Size: " << colliderWidth << "x" << colliderHeight 
+			  << ", Position: (" << initialPosX << ", " << initialPosY << ")" << std::endl;*/
 
 	// Ajouter le script du joueur
 	PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
@@ -673,11 +672,10 @@ Entity* GameManager::CreatePlayerPlatform(ECS_Manager* ecsManager)
 	std::cout << "Creating Player Platform..." << std::endl;
 	playerPlatform = ecsManager->createEntity("PlayerPlatform");
 
-	// Position initiale de la plateforme - sous le joueur
-	float initialPosX = 600.0f;
-	float initialPosY = 650.0f;
-	float platformWidth = 400.0f;
-	float platformHeight = 30.0f;
+	float initialPosX=0 ;
+	float initialPosY =0;
+	float platformWidth =0;
+	float platformHeight =0;
 
 	// Ajouter le composant de transformation
 	auto platformTransform = ecsManager->addComponent<Transform>(playerPlatform);
@@ -698,8 +696,8 @@ Entity* GameManager::CreatePlayerPlatform(ECS_Manager* ecsManager)
 	platformCollider->setSize(platformWidth, platformHeight);
 	platformCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY}, {platformWidth, platformHeight}));
 
-	std::cout << "Platform Collider initialized at: " << initialPosX << ", " << initialPosY << std::endl;
-	std::cout << "Platform size: " << platformWidth << " x " << platformHeight << std::endl;
+	//std::cout << "Platform Collider initialized at: " << initialPosX << ", " << initialPosY << std::endl;
+	//std::cout << "Platform size: " << platformWidth << " x " << platformHeight << std::endl;
 
 	return playerPlatform;
 }

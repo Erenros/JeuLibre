@@ -22,42 +22,30 @@ void LevelSystem::loadLevel(int levelNumber) {
 
     switch (levelNumber) {
         case 1:
-            // Zone de départ
-            addPlatform({600.f, 650.f}, {400.f, 20.f}); // Plateforme de départ
+
+            addPlatform({ 0.f, 570.f }, { 600.f, 150.f }, "../../res/ProjetLibreMain/BigHightFloating.png");
+            addPlatform({ 600.f, 570.f }, { 600.f, 150.f }, "../../res/ProjetLibreMain/BigHightFloating.png");
+            addPlatform({1200.f, 570.f }, { 600.f, 150.f }, "../../res/ProjetLibreMain/BigHightFloating.png");
+            addPlatform({ 1800.f, 570.f }, { 600.f, 150.f }, "../../res/ProjetLibreMain/BigHightFloating.png");
+
+
             
-            // Premier défi - Saut simple
-            addPlatform({200.f, 550.f}, {200.f, 20.f}); // Plateforme gauche
-            addPlatform({1000.f, 550.f}, {200.f, 20.f}); // Plateforme droite
-            addPlatform({600.f, 450.f}, {200.f, 20.f}); // Plateforme centrale
+            addPlatform({1400.f, 500.f}, {300.f, 60.f}, "../../res/ProjetLibreMain/MediumFloatingSp.png"); 
+            addPlatform({1700.f, 400.f}, {300.f, 60.f}, "../../res/ProjetLibreMain/MediumFloatingSp.png"); 
+            addPlatform({2000.f, 300.f}, {300.f, 60.f}, "../../res/ProjetLibreMain/MediumFloatingSp.png"); 
             
-            // Deuxième défi - Plateformes en escalier
-            addPlatform({1400.f, 500.f}, {150.f, 20.f}); // Première marche
-            addPlatform({1700.f, 400.f}, {150.f, 20.f}); // Deuxième marche
-            addPlatform({2000.f, 300.f}, {150.f, 20.f}); // Troisième marche
+            addPlatform({2300.f, 300.f}, {600.f, 60.f}, "../../res/ProjetLibreMain/MediumFloatingSp.png"); 
             
-            // Zone de repos
-            addPlatform({2300.f, 300.f}, {300.f, 20.f}); // Grande plateforme de repos
-            
-            // Troisième défi - Descente contrôlée
-            addPlatform({2800.f, 400.f}, {100.f, 20.f}); // Petite plateforme 1
-            addPlatform({3100.f, 500.f}, {100.f, 20.f}); // Petite plateforme 2
-            addPlatform({3400.f, 600.f}, {400.f, 20.f}); // Plateforme d'arrivée
+            addPlatform({3000.f, 400.f}, {200.f, 60.f}, "../../res/ProjetLibreMain/MediumFloatingSp.png"); 
+            addPlatform({3300.f, 500.f}, {200.f, 60.f}, "../../res/ProjetLibreMain/MediumFloatingSp.png"); 
+            addPlatform({3700.f, 600.f}, {800.f, 60.f}, "../../res/ProjetLibreMain/MediumFloatingSp.png"); 
             
             // Ennemis
-            // Zone de départ
-            addEnemy({300.f, 500.f}, "BlueSlime");
-            addEnemy({900.f, 500.f}, "BlueSlime");
-            
-            // Zone d'escalier
-            addEnemy({1400.f, 450.f}, "BlueSlime");
-            addEnemy({1700.f, 350.f}, "BlueSlime");
-            
-            // Zone de repos
-            addEnemy({2300.f, 250.f}, "BlueSlime");
-            
-            // Zone finale
-            addEnemy({3400.f, 550.f}, "BlueSlime");
-            addEnemy({3600.f, 550.f}, "BlueSlime");
+            addEnemy({300.f, 530.f}, "BlueSlime");
+            addEnemy({900.f, 530.f}, "BlueSlime");
+            addEnemy({1400.f, 480.f}, "BlueSlime");
+            addEnemy({1700.f, 380.f}, "BlueSlime");
+          
             break;
 
         // Autres niveaux à ajouter ici
@@ -66,12 +54,12 @@ void LevelSystem::loadLevel(int levelNumber) {
     }
 
     // Créer les entités à partir des données
-    std::cout << "\n=== Création des plateformes ===" << std::endl;
+    std::cout << "\n=== Creation des plateformes ===" << std::endl;
     for (const auto& data : platformsData) {
         createPlatform(data);
     }
 
-    std::cout << "\n=== Création des ennemis ===" << std::endl;
+    std::cout << "\n=== Creation des ennemis ===" << std::endl;
     for (const auto& data : enemiesData) {
         createEnemy(data);
     }
@@ -94,10 +82,34 @@ void LevelSystem::update() {
 
     float deltaTime = timerSystem->DeltaTime();
 
+    // Mise à jour des positions des plateformes
+    for (auto platform : platforms) {
+        auto transform = ecsManager->getComponent<Transform>(platform);
+        auto sprite = ecsManager->getComponent<SpriteComponent>(platform);
+        auto collider = ecsManager->getComponent<ColliderComponent>(platform);
+        
+        if (transform && sprite && collider) {
+            const sf::Vector2f& position = transform->getPosition();
+            sprite->setPosition(position.x, position.y);
+            collider->setPosition(position.x, position.y);
+            collider->setBoundingBox(sf::FloatRect(position, collider->getSize()));
+        }
+    }
+
+    // Mise à jour des ennemis
     for (auto enemy : enemies) {
         auto sprite = ecsManager->getComponent<SpriteComponent>(enemy);
+        auto transform = ecsManager->getComponent<Transform>(enemy);
+        auto collider = ecsManager->getComponent<ColliderComponent>(enemy);
+        
         if (sprite) {
             sprite->update(deltaTime);
+            
+            if (transform && collider) {
+                const sf::Vector2f& position = transform->getPosition();
+                sprite->setPosition(position.x, position.y);
+                collider->setPosition(position.x, position.y);
+            }
         }
     }
 }
@@ -107,25 +119,14 @@ void LevelSystem::draw(sf::RenderWindow& window, bool showColliders) {
     for (auto platform : platforms) {
         auto transform = ecsManager->getComponent<Transform>(platform);
         auto collider = ecsManager->getComponent<ColliderComponent>(platform);
+        auto sprite = ecsManager->getComponent<SpriteComponent>(platform);
         
-        if (transform && collider) {
-            const sf::Vector2f& position = transform->getPosition();
-            const sf::Vector2f& size = collider->getSize();
-
-            // Créer un rectangle pour la plateforme
-            sf::RectangleShape platformShape;
-            platformShape.setSize(size);
-            platformShape.setPosition(position);
-            platformShape.setFillColor(sf::Color(100, 100, 100));
+        if (transform && sprite) {
+            // Dessiner le sprite de la plateforme
+            window.draw(sprite->getSprite());
             
-            // Mettre à jour la position du collider pour qu'elle corresponde au transform
-            collider->setPosition(position.x, position.y);
-            collider->setBoundingBox(sf::FloatRect(position, size));
-            
-            window.draw(platformShape);
-
             // Dessiner le collider si activé
-            if (showColliders) {
+            if (showColliders && collider) {
                 sf::RectangleShape colliderShape;
                 const sf::FloatRect& bounds = collider->getBoundingBox();
                 colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
@@ -161,11 +162,13 @@ void LevelSystem::draw(sf::RenderWindow& window, bool showColliders) {
     }
 }
 
-void LevelSystem::addPlatform(const sf::Vector2f& position, const sf::Vector2f& size, const sf::Color& color) {
+void LevelSystem::addPlatform(const sf::Vector2f& position, const sf::Vector2f& size, 
+                            const std::string& texturePath, const sf::Color& color) {
     PlatformData data;
     data.position = position;
     data.size = size;
     data.color = color;
+    data.texturePath = texturePath;
     platformsData.push_back(data);
 }
 
@@ -186,19 +189,47 @@ void LevelSystem::createPlatform(const PlatformData& data) {
     // Ajouter le composant de sprite
     auto platformSprite = ecsManager->addComponent<SpriteComponent>(platform);
 
-    // Créer un rectangle pour la plateforme
-    sf::RectangleShape platformShape;
-    platformShape.setSize(data.size);
-    platformShape.setFillColor(sf::Color(100, 100, 100));
-    platformShape.setPosition(data.position);
+    // Gérer la texture
+    if (!data.texturePath.empty()) {
+        // Vérifier si la texture est déjà chargée
+        if (platformTextures.find(data.texturePath) == platformTextures.end()) {
+            // Créer et charger la nouvelle texture
+            platformTextures[data.texturePath] = sf::Texture();
+            if (platformTextures[data.texturePath].loadFromFile(data.texturePath)) {
+                std::cout << "Texture de plateforme chargee: " << data.texturePath << std::endl;
+                
+                // S'assurer que la texture utilise la répétition
+                platformTextures[data.texturePath].setRepeated(true);
+            } else {
+                std::cerr << "Erreur lors du chargement de la texture: " << data.texturePath << std::endl;
+                return;
+            }
+        }
 
-    // Ajouter le collider avec les dimensions exactes de la plateforme
+        // Appliquer la texture au sprite en utilisant la référence à la texture stockée
+        platformSprite->setTexture(platformTextures[data.texturePath]);
+        
+        // Ajuster l'échelle du sprite pour correspondre à la taille souhaitée
+        sf::Vector2u textureSize = platformTextures[data.texturePath].getSize();
+        std::cout << "Taille de la texture: " << textureSize.x << "x" << textureSize.y << std::endl;
+        std::cout << "Taille souhaitee: " << data.size.x << "x" << data.size.y << std::endl;
+        
+        float scaleX = data.size.x / static_cast<float>(textureSize.x);
+        float scaleY = data.size.y / static_cast<float>(textureSize.y);
+        platformSprite->setScale(scaleX, scaleY);
+        
+        // Définir la zone de texture à utiliser
+        platformSprite->getSprite().setTextureRect(sf::IntRect({0, 0}, {static_cast<int>(textureSize.x), static_cast<int>(textureSize.y)}));
+        
+        std::cout << "Echelle appliquee: " << scaleX << "x" << scaleY << std::endl;
+    }
+
+    // Ajouter le collider
     auto platformCollider = ecsManager->addComponent<ColliderComponent>(platform);
     platformCollider->setPosition(data.position.x, data.position.y);
     platformCollider->setSize(data.size.x, data.size.y);
     platformCollider->setBoundingBox(sf::FloatRect(data.position, data.size));
 
-    // Ajouter la plateforme à la liste
     platforms.push_back(platform);
 }
 
@@ -229,7 +260,7 @@ void LevelSystem::createEnemy(const EnemyData& data) {
         collider->setPosition(data.position.x, data.position.y);
         collider->setSize(32.f, 32.f);
         
-        std::cout << "BlueSlime créé à la position: " << data.position.x << ", " << data.position.y << std::endl;
+        std::cout << "BlueSlime cree a la position: " << data.position.x << ", " << data.position.y << std::endl;
     }
 
     enemies.push_back(enemy);

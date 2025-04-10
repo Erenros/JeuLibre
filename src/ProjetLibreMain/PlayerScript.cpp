@@ -109,7 +109,7 @@ void PlayerScript::handlePlatformCollision(Entity* platform) {
 		// Ne logger que le changement d'état au sol
 		if (!onGround) {
 			onGround = true;
-			std::cout << "État: Au sol" << std::endl;
+			std::cout << "Etat: Au sol" << std::endl;
 		}
 	}
 	// Si le joueur monte et heurte le dessous de la plateforme
@@ -235,7 +235,7 @@ void PlayerScript::update()
 		// Passer à l'état de saut quand le joueur commence à tomber
 		if (stateMachine->getCurrentStateName() != "Jump") {
 			stateMachine->changeState("Jump");
-			std::cout << "État: Chute" << std::endl;
+			std::cout << "Etat: Chute" << std::endl;
 		}
 	}
 
@@ -245,7 +245,7 @@ void PlayerScript::update()
 		verticalSpeed = -jumpForce;
 		onGround = false;
 		stateMachine->changeState("Jump");
-		std::cout << "État: Saut" << std::endl;
+		std::cout << "Etat: Saut" << std::endl;
 	}
 
 	// Appliquer la gravité et mettre à jour la position si pas au sol
@@ -306,24 +306,24 @@ void PlayerScript::takeDamage(int damage)
 	if (stats) {
 		// Vérifier si le joueur est déjà mort
 		if (stats->getCurrentHealth() > 0) {
-			std::cout << "\n=== DÉGÂTS REÇUS ===" << std::endl;
-			std::cout << "Montant des dégâts: " << damage << std::endl;
-			std::cout << "Vie avant dégâts: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << std::endl;
+			std::cout << "\n=== DEGATS RECUS ===" << std::endl;
+			std::cout << "Montant des degats: " << damage << std::endl;
+			std::cout << "Vie avant degats: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << std::endl;
 
 			// Utiliser le TimerSystem pour l'horodatage
 			if (auto timerSystem = ecsManager->getSystem<TimerSystem>()) {
-				std::cout << "Temps de jeu lors des dégâts: " << timerSystem->TotalTime() << " secondes" << std::endl;
+				std::cout << "Temps de jeu lors des degats: " << timerSystem->TotalTime() << " secondes" << std::endl;
 			}
 
 			stats->takeDamage(damage);
 
-			std::cout << "Vie après dégâts: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << std::endl;
+			std::cout << "Vie apres degats: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << std::endl;
 		}
 
 		// Vérifier si le joueur est mort
 		if (stats->getCurrentHealth() <= 0 && !isDead) {
 			isDead = true; // Marquer le joueur comme mort
-			std::cout << "ÉTAT CRITIQUE: Le joueur est mort!" << std::endl;
+			std::cout << "ETAT CRITIQUE: Le joueur est mort!" << std::endl;
 			die();
 		}
 		if (stats->getCurrentHealth() > 0) 
@@ -348,7 +348,7 @@ void PlayerScript::gainExperience(int exp)
         experienceGained += exp;
         
         // Afficher un message de gain d'expérience
-        std::cout << "Expérience gagnée: " << exp << " (Total: " << experienceGained << ")" << std::endl;
+        std::cout << "Experience gagnee: " << exp << " (Total: " << experienceGained << ")" << std::endl;
     }
 }
 
@@ -391,6 +391,6 @@ void PlayerScript::heal(int amount)
 {
     if (stats) {
         stats->heal(amount);
-        std::cout << "Soin reçu: " << amount << " (Santé actuelle: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << ")" << std::endl;
+        std::cout << "Soin recu: " << amount << " (Sante actuelle: " << stats->getCurrentHealth() << "/" << stats->getMaxHealth() << ")" << std::endl;
     }
 }
