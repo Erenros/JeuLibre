@@ -24,6 +24,10 @@ namespace AnimationData {
         return "../../res/ProjetLibreMain/Projectile.png";
     }
 
+    inline std::string getSkillCardSprite() {
+        return "../../res/ProjetLibreMain/HomingSkillCard.png";
+    }
+
     // Slime Idle Animation (12 frames)
     inline std::vector<sf::IntRect> getSlimeIdleFrames() {
         std::vector<sf::IntRect> frames;

@@ -8,6 +8,8 @@
 #include "BlueSlimeScript.h"
 #include "../SfmlMotor/CameraSystem.h"
 #include "LevelSystem.h"
+#include "HomingProjectileScript.h"
+#include "Skill.h"
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
@@ -38,6 +40,7 @@ private:
     TimerSystem mTimer;
     SpriteComponent SpComp;
     SpriteComponent Background;
+	SpriteComponent HomingCard;
     
     CameraSystem* cameraSystem;
     sf::View gameView;
@@ -51,6 +54,9 @@ private:
     sf::Texture blackWizardTexture;
     sf::Texture backgroundTexrure;
     sf::Texture projectileTexture;
+    sf::Texture homingCardTexture;
+
+    Skill* homingSkill = nullptr;
 
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;

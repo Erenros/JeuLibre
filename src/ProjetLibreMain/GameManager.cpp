@@ -23,6 +23,14 @@ GameManager::GameManager()
 	if (!backgroundTexrure.loadFromFile(AnimationData::getBackgroundSprite())) {
 		std::cerr << "Erreur: Impossible de charger la texture du Background" << std::endl;
 	}
+
+	if (!projectileTexture.loadFromFile(AnimationData::getProjectileSprite())) {
+    std::cerr << "Erreur: Impossible de charger la texture du Projectile" << std::endl;
+    }
+
+    if (!homingCardTexture.loadFromFile(AnimationData::getSkillCardSprite())) {
+        std::cerr << "Erreur: Impossible de charger la texture de la carte Homing" << std::endl;
+    }
 }
 
 GameManager::~GameManager() {
@@ -93,13 +101,18 @@ void GameManager::OnInit() {
 	Projectile.setPosition(0.f, 200.f);
 	std::cout << "Position Projectile: " << Projectile.getSprite().getPosition().x << ", " << Projectile.getSprite().getPosition().y << std::endl;
         
-        
     sf::Vector2u windowSize = window.getSize();
     sf::Vector2u textureSize = backgroundTexrure.getSize();
     Background.setScale(
         static_cast<float>(windowSize.x) / textureSize.x,
         static_cast<float>(windowSize.y) / textureSize.y
     );
+
+    std::cout << "Application de la texture du HomingCard..." << std::endl;
+    HomingCard.setTexture(homingCardTexture, true);
+    HomingCard.setPosition(50.f, 200.f);
+	HomingCard.setScale(0.35f, 0.35f);
+    std::cout << "Position HomingCard: " << HomingCard.getSprite().getPosition().x << ", " << HomingCard.getSprite().getPosition().y << std::endl;
 
     // Charger les animations
     std::cout << "\n=== Configuration des animations ===" << std::endl;
@@ -134,6 +147,8 @@ void GameManager::SetupECS()
 
 	// Créer le joueur
 	player = CreatePlayer(gameManager);
+
+    homingSkill = new Skill("Homing", sf::Vector2f(50.f, 50.f));
 
 	// Charger le niveau 1
 	levelSystem->loadLevel(1);
@@ -207,18 +222,26 @@ void GameManager::Run() {
         mTimer.Tick();
 
         // Gestion des événements
-        while (const std::optional event = window.pollEvent()) {
-            if (event->is<sf::Event::Closed>())
-                window.close();
+        while (const std::optional<sf::Event> eventOpt = window.pollEvent()) {
+            const sf::Event& event = eventOpt.value();
 
-            // Propagation de l'événement au script du joueur
-            if (player) {
-                auto playerScript = gameManager->getScript<PlayerScript>(player);
-                if (playerScript) {
-                    playerScript->handleEvent(event.value());
+            if (event.is<sf::Event::Closed>()) {
+                window.close();
+            }
+
+            if (const auto* mouseEvent = event.getIf<sf::Event::MouseButtonPressed>()) {
+                sf::Vector2i pixelPos{ mouseEvent->position };
+                sf::Vector2f worldPos = window.mapPixelToCoords(pixelPos, window.getDefaultView());
+
+                if (HomingCard.getSprite().getGlobalBounds().contains(worldPos)) {
+                    if (homingSkill && !homingSkill->isUnlocked()) {
+                        homingSkill->unlock();
+                        std::cout << "Skill Homing débloqué !" << std::endl;
+                    }
                 }
             }
         }
+
 
         // Mise à jour et dessin
         OnUpdate(mTimer);
@@ -231,20 +254,16 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     static int frameCount = 0;
     frameCount++;
 
-    // Mise à jour du TimerSystem
     if (auto timerSystem = gameManager->getSystem<TimerSystem>()) {
         timerSystem->Tick();
     }
 
-    // Mise à jour des animations du Slime
     SpComp.update(gt.DeltaTime());
 
-    // Mise à jour du système ECS (AnimationSystem, etc.)
     if (gameManager) {
         gameManager->update();
     }
 
-    // Synchroniser la position du Sprite du joueur avec son Transform
     if (player) {
         auto transform = gameManager->getComponent<Transform>(player);
         auto spriteComp = gameManager->getComponent<SpriteComponent>(player);
@@ -303,11 +322,15 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
         if (lifeComponent) {
             interfaceSystem->update(lifeComponent, gt.DeltaTime());
         }
+
+        auto playerScript = gameManager->getScript<PlayerScript>(player);
+        if (playerScript && playerScript->getLevel() >= 2 && homingSkill && !homingSkill->isUnlocked()) {
+            homingSkill->draw(window);
+        }
+
     }
 
-   
-
-    // Exemple de mise à jour des collisions (pour debug)
+    // Mise à jour des collisions (pour debug)
     sf::Vector2f pos = SpComp.getSprite().getPosition();
     mCollider->setPosition(pos.x, pos.y);
     if (mCollider->isCollidingWith(*mCollider2)) {
@@ -365,6 +388,89 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
     else {
         eKeyPressed = false;
     }
+
+    // Touche T : Création d'un projectile à tête chercheuse
+    static bool tKeyPressed = false;
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::T)) {
+        if (!tKeyPressed) {
+            tKeyPressed = true;
+            if (homingSkill && homingSkill->isUnlocked()) {
+                std::cout << "Création d'un HomingProjectile..." << std::endl;
+                Entity* homingProjectileEntity = gameManager->createEntity("HomingProjectile");
+
+                auto homingTransform = gameManager->addComponent<Transform>(homingProjectileEntity);
+                if (player) {
+                    auto playerTransform = gameManager->getComponent<Transform>(player);
+                    if (playerTransform) {
+                        sf::Vector2f playerPos = playerTransform->getPosition();
+                        homingTransform->setPosition(playerPos.x, playerPos.y);
+                    }
+                }
+
+                auto homingScript = gameManager->addScript<HomingProjectileScript>(homingProjectileEntity);
+                homingScript->setEntity(homingProjectileEntity);
+
+                bool facingLeft = false;
+                if (player) {
+                    auto playerSprite = gameManager->getComponent<SpriteComponent>(player);
+                    if (playerSprite) {
+                        facingLeft = (playerSprite->getSprite().getScale().x < 0.f);
+                    }
+                }
+                sf::Vector2f initialVelocity = facingLeft ? sf::Vector2f(-200.f, 0.f) : sf::Vector2f(200.f, 0.f);
+                homingScript->setVelocity(initialVelocity);
+
+                homingScript->start();
+
+                auto homingSprite = gameManager->addComponent<SpriteComponent>(homingProjectileEntity);
+                homingSprite->setTexture(projectileTexture, true);
+                homingSprite->setScale(1.5f, 1.5f);
+                homingSprite->setPosition(homingTransform->getPosition().x, homingTransform->getPosition().y);
+                std::cout << "HomingProjectile créé et affiché." << std::endl;
+
+                // Recherche de la cible la plus proche
+                Entity* closestTarget = nullptr;
+                float closestDistanceSq = std::numeric_limits<float>::max();
+                if (player) {
+                    auto playerTransform = gameManager->getComponent<Transform>(player);
+                    if (playerTransform) {
+                        sf::Vector2f playerPos = playerTransform->getPosition();
+                        const std::vector<Entity*>& allEntities = gameManager->getAllEntities();
+                        for (Entity* entity : allEntities) {
+                            if (entity->getName() == "Player" || entity == homingProjectileEntity)
+                                continue;
+                            auto entityTransform = gameManager->getComponent<Transform>(entity);
+                            if (entityTransform) {
+                                sf::Vector2f entityPos = entityTransform->getPosition();
+                                float dx = entityPos.x - playerPos.x;
+                                float dy = entityPos.y - playerPos.y;
+                                float distanceSq = dx * dx + dy * dy;
+                                if (distanceSq < closestDistanceSq) {
+                                    closestDistanceSq = distanceSq;
+                                    closestTarget = entity;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (closestTarget) {
+                    homingScript->setTarget(closestTarget);
+                    std::cout << "Cible définie pour HomingProjectile : " << closestTarget->getName() << std::endl;
+                }
+                else {
+                    std::cout << "Aucune cible trouvée pour HomingProjectile." << std::endl;
+                }
+            }
+            else {
+                std::cout << "Skill Homing non débloqué, impossible d'utiliser des Homing Projectiles." << std::endl;
+            }
+        }
+    }
+    else {
+        tKeyPressed = false;
+    }
+
+
 
 	// Mise à jour du système de niveau
 	if (levelSystem) {
@@ -499,7 +605,6 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 		bKeyPressed = false;
 	}
 
-	// Mettre à jour la caméra
 	if (cameraSystem) {
 		cameraSystem->update();
 	}
@@ -521,69 +626,56 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 
 
 void GameManager::Draw(const TimerSystem& gt) {
-	window.clear(sf::Color::Black);
-	
-	// Appliquer la vue de la caméra
-	if (cameraSystem) {
-		window.setView(gameView);
-	}
+    window.clear(sf::Color::Black);
 
-	window.draw(Background.getSprite());
+    // Appliquer la vue de la caméra pour le monde
+    if (cameraSystem) {
+        window.setView(gameView);
+    }
+    window.draw(Background.getSprite());
 
-	// Dessiner les plateformes et les ennemis via le LevelSystem
-	if (levelSystem) {
-		levelSystem->draw(window, showColliders);
-	}
+    // Dessiner les plateformes et les ennemis via le LevelSystem
+    if (levelSystem) {
+        levelSystem->draw(window, showColliders);
+    }
 
-	// Dessiner le joueur
-	if (player) {
-		auto playerSprite = gameManager->getComponent<SpriteComponent>(player);
-		auto playerCollider = gameManager->getComponent<ColliderComponent>(player);
-		if (playerSprite) {
-			window.draw(playerSprite->getSprite());
-			
-			// Dessiner le collider du joueur uniquement si showColliders est true
-			if (showColliders && playerCollider) {
-				sf::RectangleShape colliderShape;
-				const sf::FloatRect& bounds = playerCollider->getBoundingBox();
-				colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
-				colliderShape.setPosition(bounds.position);
-				colliderShape.setFillColor(sf::Color(0, 255, 0, 128));
-				colliderShape.setOutlineColor(sf::Color::Green);
-				colliderShape.setOutlineThickness(1.0f);
-				window.draw(colliderShape);
-			}
-		}
-	}
-
-	
-
-    // --- Dessin des projectiles ---
-// Itérer sur toutes les entités et afficher celles dont le nom est "Projectile"
-const std::vector<Entity*>& allEntities = gameManager->getAllEntities();
-for (Entity* entity : allEntities) {
-    if (entity->getName() == "Projectile") {
-        auto projTransform = gameManager->getComponent<Transform>(entity);
-        auto projSprite = gameManager->getComponent<SpriteComponent>(entity);
-        if (projTransform && projSprite) {
-            projSprite->setPosition(projTransform->getPosition().x, projTransform->getPosition().y);
-
-            std::cout << std::fixed << std::setprecision(2)
-                << "[Projectile Debug] Position: ("
-                << projTransform->getPosition().x << ", "
-                << projTransform->getPosition().y << ")\n";
-            // Ajout de cette ligne pour dessiner le sprite du projectile
-            window.draw(projSprite->getSprite());
+    // Dessiner le joueur
+    if (player) {
+        auto playerSprite = gameManager->getComponent<SpriteComponent>(player);
+        if (playerSprite) {
+            window.draw(playerSprite->getSprite());
         }
     }
-}
 
-    // Dessiner l'interface
+    // Affichage du skill si le joueur a atteint le niveau requis et si le skill n'est pas débloqué
+    auto playerScript = gameManager->getScript<PlayerScript>(player);
+    if (playerScript && playerScript->getLevel() >= 2 && homingSkill && !homingSkill->isUnlocked()) {
+        window.setView(window.getDefaultView());
+        sf::Vector2f viewCenter = window.getDefaultView().getCenter();
+        sf::FloatRect spriteBounds = HomingCard.getSprite().getGlobalBounds();
+        HomingCard.setPosition(viewCenter.x+75 - spriteBounds.position.x / 2,
+            viewCenter.y-250 - spriteBounds.position.y / 2);
+        window.draw(HomingCard.getSprite());
+    }
+
+    // Dessiner les projectiles
+    const std::vector<Entity*>& allEntities = gameManager->getAllEntities();
+    for (Entity* entity : allEntities) {
+        std::string name = entity->getName();
+        if (name == "Projectile" || name == "HomingProjectile") {
+            auto projTransform = gameManager->getComponent<Transform>(entity);
+            auto projSprite = gameManager->getComponent<SpriteComponent>(entity);
+            if (projTransform && projSprite) {
+                projSprite->setPosition(projTransform->getPosition().x, projTransform->getPosition().y);
+                window.draw(projSprite->getSprite());
+            }
+        }
+    }
+
     interfaceSystem->draw(window);
-
-    
     window.display();
 }
+
 
 
 
@@ -592,7 +684,6 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
     std::cout << "Creating Player..." << std::endl;
     player = ecsManager->createEntity("Player");
 
-	// Position initiale du joueur
 	float initialPosX = 600.0f;
 	float initialPosY = 250.0f;
 
@@ -607,15 +698,12 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
     auto playerAnimation = ecsManager->addComponent<AnimationComponent>(player, idleFrames, 0.1f);
     playerSprite->setAnimation(std::shared_ptr<AnimationComponent>(playerAnimation, [](AnimationComponent*) {}));
 
-	// Ajouter les statistiques du joueur
 	auto playerStats = ecsManager->addComponent<Life>(player, 100);
 
-	// Ajuster la taille du collider pour correspondre au sprite
 	auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
 	
-	// Nouvelles dimensions basées sur la taille réelle du sprite
-	float colliderWidth = 32.0f;   // Largeur du sprite
-	float colliderHeight = 64.0f;  // Hauteur du sprite
+	float colliderWidth = 32.0f;
+	float colliderHeight = 64.0f;
 	
 	playerCollider->setSize(colliderWidth, colliderHeight);
 	playerCollider->setPosition(initialPosX, initialPosY);
@@ -625,7 +713,6 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	std::cout << "Player collider initialized - Size: " << colliderWidth << "x" << colliderHeight 
 			  << ", Position: (" << initialPosX << ", " << initialPosY << ")" << std::endl;
 
-	// Ajouter le script du joueur
 	PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
 
 	std::cout << "Player created successfully" << std::endl;
@@ -637,31 +724,24 @@ Entity* GameManager::CreateBlueSlime(ECS_Manager* ecsManager)
 	std::cout << "Creating Blue Slime..." << std::endl;
 	blueSlime = ecsManager->createEntity("BlueSlime");
 
-	// Position initiale du slime
 	float initialPosX = 300.0f;
 	float initialPosY = 455.0f;
 
-	// Ajouter le composant de transformation
 	auto slimeTransform = ecsManager->addComponent<Transform>(blueSlime);
 	slimeTransform->setPosition(initialPosX, initialPosY);
 
-	// Ajouter le composant de sprite
 	auto slimeSprite = ecsManager->addComponent<SpriteComponent>(blueSlime);
 	slimeSprite->setTexture(slimeTexture);
 	slimeSprite->setPosition(initialPosX, initialPosY);
 
-	// Ajouter le composant d'animation avec l'animation idle par défaut
 	std::vector<sf::IntRect> idleFrames = AnimationData::getSlimeIdleFrames();
 	auto slimeAnimation = ecsManager->addComponent<AnimationComponent>(blueSlime, idleFrames, 0.1f);
 	slimeSprite->setAnimation(std::shared_ptr<AnimationComponent>(slimeAnimation, [](AnimationComponent*) {}));
 
-	// Ajouter les statistiques du slime
 	auto slimeStats = ecsManager->addComponent<Life>(blueSlime, 50);
 
-	// Ajouter le collider
 	auto slimeCollider = ecsManager->addComponent<ColliderComponent>(blueSlime);
 
-	// Ajouter le script du slime qui gère la machine à états
 	BlueSlimeScript* slimeScript = ecsManager->addScript<BlueSlimeScript>(blueSlime);
 
 	std::cout << "Blue Slime created successfully" << std::endl;
@@ -673,26 +753,21 @@ Entity* GameManager::CreatePlayerPlatform(ECS_Manager* ecsManager)
 	std::cout << "Creating Player Platform..." << std::endl;
 	playerPlatform = ecsManager->createEntity("PlayerPlatform");
 
-	// Position initiale de la plateforme - sous le joueur
 	float initialPosX = 600.0f;
 	float initialPosY = 650.0f;
 	float platformWidth = 400.0f;
 	float platformHeight = 30.0f;
 
-	// Ajouter le composant de transformation
 	auto platformTransform = ecsManager->addComponent<Transform>(playerPlatform);
 	platformTransform->setPosition(initialPosX, initialPosY);
 
-	// Ajouter le composant de sprite
 	auto platformSprite = ecsManager->addComponent<SpriteComponent>(playerPlatform);
 	
-	// Créer un rectangle pour la plateforme
 	sf::RectangleShape platformShape;
 	platformShape.setSize(sf::Vector2f(platformWidth, platformHeight));
 	platformShape.setFillColor(sf::Color(100, 100, 100));
 	platformShape.setPosition({ initialPosX, initialPosY });
 	
-	// Ajouter le collider avec les dimensions exactes de la plateforme
 	auto platformCollider = ecsManager->addComponent<ColliderComponent>(playerPlatform);
 	platformCollider->setPosition(initialPosX, initialPosY);
 	platformCollider->setSize(platformWidth, platformHeight);

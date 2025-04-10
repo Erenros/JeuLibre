@@ -57,5 +57,11 @@ void BasicProjectileScript::onCollision(Entity* other) {
     if (!other)
         return;
     std::cout << "BasicProjectileScript collided with entity: " << other->getName() << std::endl;
+    auto* destroyComp = ecsManager->getComponent<DestroyComponent>(attachedEntity);
+    if (!destroyComp) {
+        destroyComp = ecsManager->addComponent<DestroyComponent>(attachedEntity);
+    }
+    destroyComp->markForDestruction();
+
     setActive(false);
 }
