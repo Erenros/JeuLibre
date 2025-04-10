@@ -305,14 +305,7 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
         }
     }
 
-    // Mise à jour de l'entité HellStage
-    if (hellstage) {
-        auto hellStageTransform = gameManager->getComponent<Transform>(hellstage);
-        auto hellStageSprite = gameManager->getComponent<SpriteComponent>(hellstage);
-        if (hellStageTransform && hellStageSprite) {
-            hellStageSprite->setPosition(hellStageTransform->getPosition().x, hellStageTransform->getPosition().y);
-        }
-    }
+   
 
     // Exemple de mise à jour des collisions (pour debug)
     sf::Vector2f pos = SpComp.getSprite().getPosition();
@@ -323,17 +316,7 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
         CollisionEvent collisionEvent(&entityA, &entityB);
     }
 
-    // Toggle de la fenêtre de statistiques avec la touche P
-    static bool pKeyPressed = false;
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::P)) {
-        if (!pKeyPressed) {
-            pKeyPressed = true;
-            interfaceSystem->toggleStatsWindow();
-        }
-    }
-    else {
-        pKeyPressed = false;
-    }
+
 
     static bool eKeyPressed = false;
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::E)) {
@@ -474,7 +457,7 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 	}
 
 	// Mise à jour des collisions
-	sf::Vector2f pos = SpComp.getSprite().getPosition();
+	pos = SpComp.getSprite().getPosition();
 	mCollider->setPosition(pos.x, pos.y);
 
 	if (mCollider->isCollidingWith(*mCollider2)) {
