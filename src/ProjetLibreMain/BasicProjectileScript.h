@@ -14,4 +14,8 @@ public:
 
     void onCollision(Entity* other) override;
     void update(float deltaTime) override;
+
+protected:
+    float mElapsedTime = 0.f;      // Temps écoulé depuis la création
+    const float mLifeTime = 12.f;
 };

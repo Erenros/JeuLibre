@@ -50,6 +50,8 @@ void HomingProjectileScript::update(float deltaTime) {
     if (!isActive())
         return;
 
+    mElapsedTime += deltaTime;
+
     float speed = 300.f;
 
     if (targetEntity) {
@@ -66,13 +68,13 @@ void HomingProjectileScript::update(float deltaTime) {
 
     move(deltaTime);
 
-    sf::Vector2f pos = getPosition();
-    if (pos.x < 0.f || pos.x > 1200.f || pos.y < 0.f || pos.y > 720.f) {
+    if (mElapsedTime >= mLifeTime) {
         auto* destroyComp = ecsManager->getComponent<DestroyComponent>(attachedEntity);
         if (!destroyComp) {
             destroyComp = ecsManager->addComponent<DestroyComponent>(attachedEntity);
         }
         destroyComp->markForDestruction();
         setActive(false);
+        return;
     }
 }

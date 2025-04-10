@@ -2,9 +2,10 @@
 #include "BasicProjectileScript.h"
 #include "Transform.h"
 #include "TimerSystem.h"
+#include <iostream>
 
 BasicProjectileScript::BasicProjectileScript()
-    : Projectile()
+    : Projectile(), mElapsedTime(0.f), mLifeTime(12.f) // ou initialisation dans la déclaration en header
 {
 }
 
@@ -26,6 +27,7 @@ void BasicProjectileScript::update() {
     TimerSystem* timer = ecsManager->getSystem<TimerSystem>();
     float deltaTime = timer ? timer->DeltaTime() : 0.016f;
 
+    // Mise à jour des déplacements et du compteur de vie
     update(deltaTime);
 
     Transform* transform = ecsManager->getComponent<Transform>(attachedEntity);
@@ -38,20 +40,20 @@ void BasicProjectileScript::update(float deltaTime) {
     if (!isActive())
         return;
 
-    move(deltaTime);
-    sf::Vector2f pos = getPosition();
-    if (pos.x < 0.f || pos.x > 1200.f || pos.y < 0.f || pos.y > 720.f) {
+    mElapsedTime += deltaTime;
+
+    if (mElapsedTime >= mLifeTime) {
         auto* destroyComp = ecsManager->getComponent<DestroyComponent>(attachedEntity);
         if (!destroyComp) {
             destroyComp = ecsManager->addComponent<DestroyComponent>(attachedEntity);
         }
         destroyComp->markForDestruction();
         setActive(false);
+        return;
     }
+
+    move(deltaTime);
 }
-
-
-
 
 void BasicProjectileScript::onCollision(Entity* other) {
     if (!other)
