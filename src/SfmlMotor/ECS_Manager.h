@@ -8,6 +8,7 @@
 #include "SystemInterface.h"
 #include "ScriptInterface.h"
 #include "EventSystem.h"
+#include "DestroyComponent.h"
 
 class ECS_Manager {
 private:
@@ -25,6 +26,7 @@ public:
     EventSystem* getEventSystem();
     Entity* createEntity(const std::string& name);
     const std::vector<Entity*>& getAllEntities() const;
+    bool destroyEntity(Entity* entity);
 
     template<typename T, typename... Args>
     T* addComponent(Entity* entity, Args&&... args);

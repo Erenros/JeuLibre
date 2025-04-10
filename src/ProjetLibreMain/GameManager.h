@@ -9,14 +9,13 @@
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
-#include "CollisionEvent.h"
-#include "CollisionSystem.h"
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include"ECS_Manager.h"
 #include "Stats.h"
 #include"Transform.h"
 #include "PlayerScript.h"
+#include "BasicProjectileScript.h"
 
 class GameManager
 {
@@ -38,6 +37,7 @@ private:
     SpriteComponent SpComp;
     SpriteComponent HellStage;
     SpriteComponent Background;
+    SpriteComponent Projectile;
 
     Entity* player;
     Entity* hellstage;
@@ -46,6 +46,7 @@ private:
     sf::Texture blackWizardTexture;
     sf::Texture hellStageTexture;
     sf::Texture backgroundTexrure;
+    sf::Texture projectileTexture;
 
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;

@@ -72,8 +72,44 @@ const std::vector<Entity*>& ECS_Manager::getAllEntities() const
     return entities;
 }
 
+bool ECS_Manager::destroyEntity(Entity* entity) {
+    if (!entity) return false;
+    int id = entity->getId();
+
+    // Supprimer les scripts liés à l'entité
+    if (entityScripts.find(id) != entityScripts.end()) {
+        for (auto* script : entityScripts[id]) {
+            if (script) {
+                delete script;
+                script = nullptr;
+            }
+        }
+        entityScripts.erase(id);
+    }
+
+    // Supprimer les composants liés à l'entité
+    if (entityComponents.find(id) != entityComponents.end()) {
+        for (auto& [type, comp] : entityComponents[id]) {
+            if (comp) {
+                delete comp;
+                comp = nullptr;
+            }
+        }
+        entityComponents.erase(id);
+    }
+
+    // Supprimer l'entité de la liste
+    auto it = std::find(entities.begin(), entities.end(), entity);
+    if (it != entities.end()) {
+        delete* it;
+        entities.erase(it);
+    }
+    return true;
+}
+
+
 void ECS_Manager::update() {
-    // Mise � jour des scripts
+    // Mise à jour des scripts
     for (auto& pair : entityScripts) {
         for (auto* script : pair.second) {
             if (script) {
@@ -81,10 +117,22 @@ void ECS_Manager::update() {
             }
         }
     }
-    // Mise � jour des syst�mes
+    // Mise à jour des systèmes
     for (auto* system : m_systems) {
         if (system) {
             system->update();
         }
+    }
+
+    // Phase de nettoyage : suppression des entités marquées
+    std::vector<Entity*> entitiesToRemove;
+    for (Entity* entity : entities) {
+        auto* destroyComp = getComponent<DestroyComponent>(entity);
+        if (destroyComp && destroyComp->isMarked()) {
+            entitiesToRemove.push_back(entity);
+        }
+    }
+    for (Entity* entity : entitiesToRemove) {
+        destroyEntity(entity);
     }
 }
