@@ -63,4 +63,6 @@ private:
     sf::RenderWindow window;
     sf::Font mFont;
     InterfaceSystem* interfaceSystem;
+
+    bool showColliders;
 };

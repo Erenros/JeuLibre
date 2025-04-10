@@ -82,8 +82,8 @@ namespace AnimationData {
         frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
         frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
         frames.push_back(sf::IntRect(sf::Vector2i(746, 965), sf::Vector2i(83, 90))); // Cadre 6
-        frames.push_back(sf::IntRect(sf::Vector2i(853, 970), sf::Vector2i(75, 90))); // Cadre 7
-        frames.push_back(sf::IntRect(sf::Vector2i(963, 970), sf::Vector2i(75, 90))); // Cadre 8
+        //frames.push_back(sf::IntRect(sf::Vector2i(853, 970), sf::Vector2i(75, 90))); // Cadre 7
+        //frames.push_back(sf::IntRect(sf::Vector2i(963, 970), sf::Vector2i(75, 90))); // Cadre 8
         return frames;
     }
 

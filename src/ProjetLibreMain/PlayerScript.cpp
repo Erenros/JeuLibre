@@ -94,20 +94,9 @@ void PlayerScript::handlePlatformCollision(Entity* platform) {
 									playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
 	
 	// Vérifier si le joueur est au-dessus de la plateforme
-	const float collisionMargin = 20.0f; // Augmentation de la marge de collision
+	const float collisionMargin = 20.0f;
 	bool isAbovePlatform = playerBottom >= platformTop - collisionMargin && 
 						  playerBottom <= platformTop + collisionMargin;
-	
-	// Debug des positions uniquement lors des changements significatifs
-	static float lastPlayerBottom = 0;
-	if (std::abs(lastPlayerBottom - playerBottom) > 1.0f) {
-		std::cout << "Position joueur - Bottom: " << playerBottom 
-				  << ", Platform top: " << platformTop 
-				  << ", Vitesse: " << verticalSpeed 
-				  << ", Chevauchement H: " << isOverlappingHorizontally 
-				  << ", Au-dessus: " << isAbovePlatform << std::endl;
-		lastPlayerBottom = playerBottom;
-	}
 	
 	// Si le joueur est au-dessus de la plateforme et descend ou est stationnaire
 	if (isOverlappingHorizontally && isAbovePlatform && verticalSpeed >= 0) {
@@ -116,9 +105,12 @@ void PlayerScript::handlePlatformCollision(Entity* platform) {
 		transform->position.y = newY;
 		playerCollider->setPosition(transform->position.x, newY);
 		verticalSpeed = 0;
-		onGround = true;
 		
-		std::cout << "Collision résolue - Joueur placé à Y: " << newY << std::endl;
+		// Ne logger que le changement d'état au sol
+		if (!onGround) {
+			onGround = true;
+			std::cout << "État: Au sol" << std::endl;
+		}
 	}
 	// Si le joueur monte et heurte le dessous de la plateforme
 	else if (isOverlappingHorizontally && 
@@ -142,22 +134,121 @@ void PlayerScript::update()
 	float deltaTime = timerSystem->DeltaTime();
 	stateMachine->update(deltaTime);
 	
-	// Gérer le cooldown d'attaque
 	if (attackCooldown > 0.0f) {
 		attackCooldown -= deltaTime;
 	}
 
 	auto playerCollider = ecsManager->getComponent<ColliderComponent>(attachedEntity);
-	if (!playerCollider) return;
+	auto playerSprite = ecsManager->getComponent<SpriteComponent>(attachedEntity);
+	if (!playerCollider || !playerSprite) return;
 
-	// Gestion du saut
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) && onGround) {
-		verticalSpeed = -jumpForce;
-		onGround = false;
-		std::cout << "Saut initié - Vitesse initiale: " << verticalSpeed << std::endl;
+	// Mettre à jour le collider pour qu'il corresponde à la taille de la frame actuelle
+	const sf::IntRect& currentFrame = playerSprite->getSprite().getTextureRect();
+	sf::Vector2f currentSize;
+	currentSize.x = static_cast<float>(currentFrame.size.x);
+	currentSize.y = static_cast<float>(currentFrame.size.y);
+	
+	auto& sprite = playerSprite->getSprite();
+	
+	// Gestion du mouvement horizontal
+	float moveSpeed = 200.0f;
+	bool directionChanged = false;
+	
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q)) {
+		sprite.setOrigin({ currentSize.x , 0.f });
+		transform->position.x -= moveSpeed * deltaTime;
+		if (movingRight) {
+			movingRight = false;
+			directionChanged = true;
+		}
+	}
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
+		sprite.setOrigin({ currentSize.x /10, 0.f });
+		transform->position.x += moveSpeed * deltaTime;
+		if (!movingRight) {
+			movingRight = true;
+			directionChanged = true;
+		}
 	}
 
-	// Appliquer la gravité et mettre à jour la position
+	// Mettre à jour le collider
+	playerCollider->setSize(currentSize.x, currentSize.y);
+	playerCollider->setPosition(transform->position.x - currentSize.x / 2.f, transform->position.y);
+	
+	sf::FloatRect newBounds;
+	newBounds.position.x = transform->position.x - currentSize.x / 2.f;
+	newBounds.position.y = transform->position.y;
+	newBounds.size = currentSize;
+	playerCollider->setBoundingBox(newBounds);
+
+	// Mettre à jour la position et l'échelle du sprite
+	if (directionChanged) {
+		sprite.setScale({ movingRight ? 1.0f : -1.0f, 1.0f });
+	}
+	
+	// Positionner le sprite
+	sf::Vector2f spritePos;
+	spritePos.x = transform->position.x;
+	spritePos.y = transform->position.y;
+	sprite.setPosition(spritePos);
+
+	// Vérifier si le joueur est toujours sur une plateforme
+	bool wasOnGround = onGround;
+	bool foundPlatform = false;
+	const auto& entities = ecsManager->getAllEntities();
+	
+	// Obtenir la boîte de collision actuelle du joueur
+	const sf::FloatRect& playerBounds = playerCollider->getBoundingBox();
+	
+	for (Entity* entity : entities) {
+		if (entity->getName() == "PlayerPlatform") {
+			auto platformCollider = ecsManager->getComponent<ColliderComponent>(entity);
+			if (platformCollider) {
+				const sf::FloatRect& platformBounds = platformCollider->getBoundingBox();
+				
+				// Vérifier le chevauchement horizontal
+				bool isOverlappingHorizontally = 
+					playerBounds.position.x + playerBounds.size.x > platformBounds.position.x && 
+					playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
+				
+				// Vérifier si le joueur est au-dessus de la plateforme
+				if (isOverlappingHorizontally) {
+					float playerBottom = playerBounds.position.y + playerBounds.size.y;
+					float platformTop = platformBounds.position.y;
+					const float collisionMargin = 20.0f;
+					
+					if (playerBottom >= platformTop - collisionMargin && 
+						playerBottom <= platformTop + collisionMargin && 
+						verticalSpeed >= 0) {
+						foundPlatform = true;
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	// Mettre à jour l'état onGround et la vitesse verticale
+	if (!foundPlatform && onGround) {
+		onGround = false;
+		verticalSpeed = 0;
+		// Passer à l'état de saut quand le joueur commence à tomber
+		if (stateMachine->getCurrentStateName() != "Jump") {
+			stateMachine->changeState("Jump");
+			std::cout << "État: Chute" << std::endl;
+		}
+	}
+
+	// Gestion du saut - uniquement possible si le joueur est au sol
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) && onGround && 
+		stateMachine->getCurrentStateName() != "Attack") {
+		verticalSpeed = -jumpForce;
+		onGround = false;
+		stateMachine->changeState("Jump");
+		std::cout << "État: Saut" << std::endl;
+	}
+
+	// Appliquer la gravité et mettre à jour la position si pas au sol
 	if (!onGround) {
 		float oldVerticalSpeed = verticalSpeed;
 		verticalSpeed += gravity * deltaTime;
@@ -169,51 +260,27 @@ void PlayerScript::update()
 		transform->position.y += verticalSpeed * deltaTime;
 		
 		// Synchroniser la position du collider
-		playerCollider->setPosition(transform->position.x, transform->position.y);
+		sf::Vector2f newPos(transform->position.x, transform->position.y);
+		playerCollider->setPosition(newPos.x, newPos.y);
+		playerCollider->setBoundingBox(sf::FloatRect(newPos, currentSize));
 		
 		// Vérifier les collisions avec toutes les plateformes
-		const auto& entities = ecsManager->getAllEntities();
 		for (Entity* entity : entities) {
 			if (entity->getName() == "PlayerPlatform") {
 				handlePlatformCollision(entity);
-			}
-		}
-
-		// Debug du mouvement vertical
-		if (std::abs(oldVerticalSpeed - verticalSpeed) > 50.0f || std::abs(oldY - transform->position.y) > 5.0f) {
-			std::cout << "Mouvement vertical - Y: " << transform->position.y 
-					  << ", Vitesse: " << verticalSpeed 
-					  << ", Au sol: " << onGround << std::endl;
-		}
-	}
-
-	// Vérifier si le joueur est toujours sur une plateforme
-	if (onGround) {
-		bool stillOnPlatform = false;
-		const auto& entities = ecsManager->getAllEntities();
-		for (Entity* entity : entities) {
-			if (entity->getName() == "PlayerPlatform") {
-				auto platformCollider = ecsManager->getComponent<ColliderComponent>(entity);
-				if (platformCollider) {
-					const sf::FloatRect& platformBounds = platformCollider->getBoundingBox();
-					const sf::FloatRect& playerBounds = playerCollider->getBoundingBox();
-					
-					// Vérifier si le joueur est toujours au-dessus de la plateforme
-					bool isOverlappingHorizontally = playerBounds.position.x + playerBounds.size.x > platformBounds.position.x && 
-												   playerBounds.position.x < platformBounds.position.x + platformBounds.size.x;
-					
-					if (isOverlappingHorizontally) {
-						stillOnPlatform = true;
-						break;
+				if (onGround) {
+					// Retourner à l'état Idle quand on atterrit
+					if (stateMachine->getCurrentStateName() == "Jump") {
+						stateMachine->changeState("Idle");
 					}
+					break;
 				}
 			}
 		}
-		
-		// Si le joueur n'est plus sur une plateforme, il commence à tomber
-		if (!stillOnPlatform) {
-			onGround = false;
-			verticalSpeed = 0; // Commencer avec une vitesse nulle
+
+		// Ne logger que les changements significatifs de vitesse ou de position
+		if (std::abs(oldVerticalSpeed - verticalSpeed) > 200.0f) {
+			std::cout << "Vitesse verticale: " << verticalSpeed << std::endl;
 		}
 	}
 }
@@ -227,7 +294,8 @@ void PlayerScript::handleEvent(const sf::Event& event)
 
 void PlayerScript::attack()
 {
-	if (stateMachine && attackCooldown <= 0.0f) {
+	// Ne peut attaquer que si au sol et pas en cooldown
+	if (stateMachine && attackCooldown <= 0.0f && onGround) {
 		stateMachine->changeState("Attack");
 		attackCooldown = 0.5f; // Cooldown de 0.5 secondes
 	}

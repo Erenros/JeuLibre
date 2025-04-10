@@ -10,7 +10,8 @@
 
 
 GameManager::GameManager()
-	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), interfaceSystem(nullptr), cameraSystem(nullptr), levelSystem(nullptr)
+	: mCollider(nullptr), mCollider2(nullptr), gameManager(new ECS_Manager()), interfaceSystem(nullptr), cameraSystem(nullptr), levelSystem(nullptr),
+	showColliders(false)
 {
 	// Charger les textures
 	if (!slimeTexture.loadFromFile(AnimationData::getSlimeSpritePath())) {
@@ -46,12 +47,14 @@ void GameManager::OnInit() {
 	mTimer.Reset();
 	mTimer.Start();
 
-	// Initialiser la vue de la caméra
+	// Initialiser la vue de la caméra avec un zoom arrière
 	gameView = window.getDefaultView();
+	gameView.zoom(1.0f); // Dézoomer pour voir plus de contenu
+	
 	cameraSystem = new CameraSystem(gameView, gameManager);
-	cameraSystem->setDeadzone(sf::Vector2f(50.f, 50.f));
+	cameraSystem->setDeadzone(sf::Vector2f(100.f, 100.f)); // Augmenter la deadzone pour une vue plus stable
 	cameraSystem->setLerpFactor(0.05f);
-	cameraSystem->setOffset(sf::Vector2f(0.f, -100.f));
+	cameraSystem->setOffset(sf::Vector2f(0.f, 0.f)); // Ajuster l'offset pour une meilleure vue d'ensemble
 
 	// Charger la police pour les textes
 	if (!mFont.openFromFile("../../res/SfmlMotor/Arial.ttf")) {
@@ -370,6 +373,19 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 		pKeyPressed = false;
 	}
 
+	// Toggle de l'affichage des colliders avec la touche B
+	static bool bKeyPressed = false;
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::B)) {
+		if (!bKeyPressed) {
+			bKeyPressed = true;
+			showColliders = !showColliders;
+			std::cout << "Affichage des colliders: " << (showColliders ? "activé" : "désactivé") << std::endl;
+		}
+	}
+	else {
+		bKeyPressed = false;
+	}
+
 	// Mettre à jour la caméra
 	if (cameraSystem) {
 		cameraSystem->update();
@@ -388,7 +404,7 @@ void GameManager::Draw(const TimerSystem& gt) {
 
 	// Dessiner les plateformes et les ennemis via le LevelSystem
 	if (levelSystem) {
-		levelSystem->draw(window);
+		levelSystem->draw(window, showColliders);
 	}
 
 	// Dessiner le joueur
@@ -396,8 +412,19 @@ void GameManager::Draw(const TimerSystem& gt) {
 		auto playerSprite = gameManager->getComponent<SpriteComponent>(player);
 		auto playerCollider = gameManager->getComponent<ColliderComponent>(player);
 		if (playerSprite) {
-			playerCollider->updateFromSprite(playerSprite->getSprite());
 			window.draw(playerSprite->getSprite());
+			
+			// Dessiner le collider du joueur uniquement si showColliders est true
+			if (showColliders && playerCollider) {
+				sf::RectangleShape colliderShape;
+				const sf::FloatRect& bounds = playerCollider->getBoundingBox();
+				colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
+				colliderShape.setPosition(bounds.position);
+				colliderShape.setFillColor(sf::Color(0, 255, 0, 128));
+				colliderShape.setOutlineColor(sf::Color::Green);
+				colliderShape.setOutlineThickness(1.0f);
+				window.draw(colliderShape);
+			}
 		}
 	}
 
@@ -412,7 +439,7 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	std::cout << "Creating Player..." << std::endl;
 	player = ecsManager->createEntity("Player");
 
-	// Position initiale du joueur - doit correspondre à la position Y dans l'état de saut
+	// Position initiale du joueur
 	float initialPosX = 600.0f;
 	float initialPosY = 250.0f;
 
@@ -430,24 +457,25 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	auto playerAnimation = ecsManager->addComponent<AnimationComponent>(player, idleFrames, 0.1f);
 	playerSprite->setAnimation(std::shared_ptr<AnimationComponent>(playerAnimation, [](AnimationComponent*) {}));
 
-	// Ajouter les statistiques du joueur avec le système de niveau
+	// Ajouter les statistiques du joueur
 	auto playerStats = ecsManager->addComponent<Life>(player, 100);
 
-	// Afficher les statistiques initiales du joueur
-	std::cout << "Statistiques initiales du joueur:" << std::endl;
-	std::cout << "Niveau: " << playerStats->getLevel() << std::endl;
-	std::cout << "Expérience: " << playerStats->getExperience() << "/" << playerStats->getExperienceToNextLevel() << std::endl;
-	std::cout << "Santé: " << playerStats->getCurrentHealth() << "/" << playerStats->getMaxHealth() << std::endl;
-	std::cout << "Attaque: " << playerStats->getAttack() << std::endl;
-	std::cout << "Défense: " << playerStats->getDefense() << std::endl;
-
-	// Ajouter le collider avec une taille spécifique
+	// Ajuster la taille du collider pour correspondre au sprite
 	auto playerCollider = ecsManager->addComponent<ColliderComponent>(player);
+	
+	// Nouvelles dimensions basées sur la taille réelle du sprite
+	float colliderWidth = 32.0f;   // Largeur du sprite
+	float colliderHeight = 64.0f;  // Hauteur du sprite
+	
+	playerCollider->setSize(colliderWidth, colliderHeight);
 	playerCollider->setPosition(initialPosX, initialPosY);
-	playerCollider->setSize(32.0f, 48.0f); // Taille approximative du sprite du joueur
-	playerCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY}, {32.0f, 48.0f}));
+	playerCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY}, 
+											   {colliderWidth, colliderHeight}));
 
-	// Ajouter le script du joueur qui gère la machine à états
+	std::cout << "Player collider initialized - Size: " << colliderWidth << "x" << colliderHeight 
+			  << ", Position: (" << initialPosX << ", " << initialPosY << ")" << std::endl;
+
+	// Ajouter le script du joueur
 	PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
 
 	std::cout << "Player created successfully" << std::endl;

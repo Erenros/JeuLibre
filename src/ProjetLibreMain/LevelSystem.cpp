@@ -22,15 +22,42 @@ void LevelSystem::loadLevel(int levelNumber) {
 
     switch (levelNumber) {
         case 1:
-            // Plateformes principales avec positions et tailles ajustées
+            // Zone de départ
             addPlatform({600.f, 650.f}, {400.f, 20.f}); // Plateforme de départ
+            
+            // Premier défi - Saut simple
             addPlatform({200.f, 550.f}, {200.f, 20.f}); // Plateforme gauche
             addPlatform({1000.f, 550.f}, {200.f, 20.f}); // Plateforme droite
             addPlatform({600.f, 450.f}, {200.f, 20.f}); // Plateforme centrale
             
+            // Deuxième défi - Plateformes en escalier
+            addPlatform({1400.f, 500.f}, {150.f, 20.f}); // Première marche
+            addPlatform({1700.f, 400.f}, {150.f, 20.f}); // Deuxième marche
+            addPlatform({2000.f, 300.f}, {150.f, 20.f}); // Troisième marche
+            
+            // Zone de repos
+            addPlatform({2300.f, 300.f}, {300.f, 20.f}); // Grande plateforme de repos
+            
+            // Troisième défi - Descente contrôlée
+            addPlatform({2800.f, 400.f}, {100.f, 20.f}); // Petite plateforme 1
+            addPlatform({3100.f, 500.f}, {100.f, 20.f}); // Petite plateforme 2
+            addPlatform({3400.f, 600.f}, {400.f, 20.f}); // Plateforme d'arrivée
+            
             // Ennemis
+            // Zone de départ
             addEnemy({300.f, 500.f}, "BlueSlime");
             addEnemy({900.f, 500.f}, "BlueSlime");
+            
+            // Zone d'escalier
+            addEnemy({1400.f, 450.f}, "BlueSlime");
+            addEnemy({1700.f, 350.f}, "BlueSlime");
+            
+            // Zone de repos
+            addEnemy({2300.f, 250.f}, "BlueSlime");
+            
+            // Zone finale
+            addEnemy({3400.f, 550.f}, "BlueSlime");
+            addEnemy({3600.f, 550.f}, "BlueSlime");
             break;
 
         // Autres niveaux à ajouter ici
@@ -75,7 +102,7 @@ void LevelSystem::update() {
     }
 }
 
-void LevelSystem::draw(sf::RenderWindow& window) {
+void LevelSystem::draw(sf::RenderWindow& window, bool showColliders) {
     // Dessiner les plateformes
     for (auto platform : platforms) {
         auto transform = ecsManager->getComponent<Transform>(platform);
@@ -97,20 +124,17 @@ void LevelSystem::draw(sf::RenderWindow& window) {
             
             window.draw(platformShape);
 
-            // Dessiner le collider en rouge semi-transparent
-            sf::RectangleShape colliderShape;
-            const sf::FloatRect& bounds = collider->getBoundingBox();
-            colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
-            colliderShape.setPosition(bounds.position);
-            colliderShape.setFillColor(sf::Color(255, 0, 0, 128));
-            colliderShape.setOutlineColor(sf::Color::Red);
-            colliderShape.setOutlineThickness(1.0f);
-            window.draw(colliderShape);
-
-            // Afficher les coordonnées pour le debug
-            std::cout << "Platform - Transform pos: (" << position.x << ", " << position.y 
-                      << "), Collider pos: (" << bounds.position.x << ", " << bounds.position.y 
-                      << "), Size: " << bounds.size.x << "x" << bounds.size.y << std::endl;
+            // Dessiner le collider si activé
+            if (showColliders) {
+                sf::RectangleShape colliderShape;
+                const sf::FloatRect& bounds = collider->getBoundingBox();
+                colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
+                colliderShape.setPosition(bounds.position);
+                colliderShape.setFillColor(sf::Color(0, 0, 255, 128));
+                colliderShape.setOutlineColor(sf::Color::Blue);
+                colliderShape.setOutlineThickness(1.0f);
+                window.draw(colliderShape);
+            }
         }
     }
 
@@ -122,14 +146,14 @@ void LevelSystem::draw(sf::RenderWindow& window) {
         if (sprite) {
             window.draw(sprite->getSprite());
             
-            // Dessiner le collider des ennemis en bleu semi-transparent
-            if (collider) {
+            // Dessiner le collider des ennemis si activé
+            if (showColliders && collider) {
                 sf::RectangleShape colliderShape;
                 const sf::FloatRect& bounds = collider->getBoundingBox();
                 colliderShape.setSize(sf::Vector2f(bounds.size.x, bounds.size.y));
                 colliderShape.setPosition(bounds.position);
-                colliderShape.setFillColor(sf::Color(0, 0, 255, 128));
-                colliderShape.setOutlineColor(sf::Color::Blue);
+                colliderShape.setFillColor(sf::Color(255, 0, 0, 128));
+                colliderShape.setOutlineColor(sf::Color::Red);
                 colliderShape.setOutlineThickness(1.0f);
                 window.draw(colliderShape);
             }
@@ -154,23 +178,27 @@ void LevelSystem::addEnemy(const sf::Vector2f& position, const std::string& type
 
 void LevelSystem::createPlatform(const PlatformData& data) {
     Entity* platform = ecsManager->createEntity("PlayerPlatform");
-    
+
     // Ajouter le composant de transformation
-    auto transform = ecsManager->addComponent<Transform>(platform);
-    transform->setPosition(data.position.x, data.position.y);
-    
+    auto platformTransform = ecsManager->addComponent<Transform>(platform);
+    platformTransform->setPosition(data.position.x, data.position.y);
+
+    // Ajouter le composant de sprite
+    auto platformSprite = ecsManager->addComponent<SpriteComponent>(platform);
+
+    // Créer un rectangle pour la plateforme
+    sf::RectangleShape platformShape;
+    platformShape.setSize(data.size);
+    platformShape.setFillColor(sf::Color(100, 100, 100));
+    platformShape.setPosition(data.position);
+
     // Ajouter le collider avec les dimensions exactes de la plateforme
-    auto collider = ecsManager->addComponent<ColliderComponent>(platform);
-    collider->setPosition(data.position.x, data.position.y);
-    collider->setSize(data.size.x, data.size.y);
-    
-    // S'assurer que le boundingBox est correctement initialisé
-    collider->setBoundingBox(sf::FloatRect(data.position, data.size));
-    
-    std::cout << "Plateforme créée - Position: (" << data.position.x << ", " 
-              << data.position.y << "), Taille: " << data.size.x 
-              << "x" << data.size.y << std::endl;
-    
+    auto platformCollider = ecsManager->addComponent<ColliderComponent>(platform);
+    platformCollider->setPosition(data.position.x, data.position.y);
+    platformCollider->setSize(data.size.x, data.size.y);
+    platformCollider->setBoundingBox(sf::FloatRect(data.position, data.size));
+
+    // Ajouter la plateforme à la liste
     platforms.push_back(platform);
 }
 
