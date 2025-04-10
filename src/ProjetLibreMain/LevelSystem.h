@@ -2,11 +2,14 @@
 #include "ECS_Manager.h"
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <string>
+#include <unordered_map>
 
 struct PlatformData {
     sf::Vector2f position;
     sf::Vector2f size;
     sf::Color color;
+    std::string texturePath;
 };
 
 struct EnemyData {
@@ -24,7 +27,10 @@ public:
     void update();
     void draw(sf::RenderWindow& window, bool showColliders = false);
 
-    void addPlatform(const sf::Vector2f& position, const sf::Vector2f& size, const sf::Color& color = sf::Color(100, 100, 100));
+    void addPlatform(const sf::Vector2f& position, 
+                    const sf::Vector2f& size, 
+                    const std::string& texturePath = "",
+                    const sf::Color& color = sf::Color(100, 100, 100));
     void addEnemy(const sf::Vector2f& position, const std::string& type);
 
     const std::vector<Entity*>& getPlatforms() const { return platforms; }
@@ -37,6 +43,7 @@ private:
     std::vector<PlatformData> platformsData;
     std::vector<EnemyData> enemiesData;
     sf::Texture slimeTexture;
+    std::unordered_map<std::string, sf::Texture> platformTextures;
 
     void createPlatform(const PlatformData& data);
     void createEnemy(const EnemyData& data);

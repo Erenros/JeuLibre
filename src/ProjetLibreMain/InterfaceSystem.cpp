@@ -4,7 +4,7 @@
 #include <iomanip>
 
 InterfaceSystem::InterfaceSystem(const sf::Font& font)
-    : font(font), showStatsWindow(false), currentFrame(0), frameTimer(0.f), frameDuration(0.1f),
+    : font(font), showStatsWindow(false), currentFrame(0), frameTimer(0.f), frameDuration(0.30f),
     healthCircleRadius(30.f), gameView(nullptr)
 {
     statsText = new sf::Text(font);
@@ -154,15 +154,15 @@ void InterfaceSystem::update(Life* lifeComponent, float deltaTime) {
         expText->setString(ss.str());
         ss.str("");
         
-        ss << "Vie: " << lifeComponent->getCurrentHealth() << "/" << lifeComponent->getMaxHealth();
+        ss << "HP: " << lifeComponent->getCurrentHealth() << "/" << lifeComponent->getMaxHealth();
         healthText->setString(ss.str());
         ss.str("");
         
-        ss << "Attaque: " << lifeComponent->getAttack();
+        ss << "Att: " << lifeComponent->getAttack();
         attackText->setString(ss.str());
         ss.str("");
         
-        ss << "Défense: " << lifeComponent->getDefense();
+        ss << "Def: " << lifeComponent->getDefense();
         defenseText->setString(ss.str());
 
         // Mettre à jour la barre d'expérience

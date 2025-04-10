@@ -5,16 +5,16 @@
 SpriteComponent::SpriteComponent()
     : Component(), animation(nullptr), defaultTexture(), sprite(defaultTexture)
 {
-    // Cr�er une texture par d�faut de 1x1 pixel blanc
+    // Creer une texture par defaut de 1x1 pixel blanc
     sf::Image image({ 1, 1 }, sf::Color::White);
     defaultTexture.loadFromImage(image);
     sprite.setTexture(defaultTexture);
 
-    std::cout << "SpriteComponent cr��" << std::endl;
+    std::cout << "SpriteComponent cree" << std::endl;
 }
 
 SpriteComponent::~SpriteComponent() {
-    std::cout << "SpriteComponent d�truit" << std::endl;
+    std::cout << "SpriteComponent detruit" << std::endl;
 }
 
 std::string SpriteComponent::GetComponentName() const {
@@ -22,8 +22,12 @@ std::string SpriteComponent::GetComponentName() const {
 }
 
 void SpriteComponent::setTexture(const sf::Texture& texture, bool mustChangeRect) {
-    sprite.setTexture(texture, mustChangeRect);
-    std::cout << "Texture appliqu�e au sprite" << std::endl;
+    // Copier la texture dans notre texture stockee
+    currentTexture = texture;
+    // Utiliser notre copie de la texture pour le sprite
+    sprite.setTexture(currentTexture, mustChangeRect);
+    std::cout << "Texture appliquee au sprite (taille: " << currentTexture.getSize().x 
+              << "x" << currentTexture.getSize().y << ")" << std::endl;
 }
 
 void SpriteComponent::setPosition(float x, float y) {
@@ -38,7 +42,7 @@ void SpriteComponent::setAnimation(std::shared_ptr<AnimationComponent> newAnimat
     animation = newAnimation;
     if (animation) {
         sprite.setTextureRect(animation->getCurrentFrame());
-        std::cout << "Animation appliqu�e au sprite" << std::endl;
+        std::cout << "Animation appliquee au sprite" << std::endl;
     }
 }
 
