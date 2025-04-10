@@ -41,7 +41,6 @@ void BasicProjectileScript::update(float deltaTime) {
     move(deltaTime);
     sf::Vector2f pos = getPosition();
     if (pos.x < 0.f || pos.x > 1200.f || pos.y < 0.f || pos.y > 720.f) {
-        // Marquer l'entité pour destruction via le composant DestroyComponent
         auto* destroyComp = ecsManager->getComponent<DestroyComponent>(attachedEntity);
         if (!destroyComp) {
             destroyComp = ecsManager->addComponent<DestroyComponent>(attachedEntity);

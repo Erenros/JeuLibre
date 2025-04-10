@@ -329,7 +329,7 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
                     sf::Vector2f projPos;
                     projPos.x = playerPos.x + playerBounds.position.x;
                     projPos.x = facingLeft ? playerPos.x - playerBounds.position.x : playerPos.x + playerBounds.position.y;
-                    projPos.y = playerPos.y + (playerBounds.position.y / 2.f) - (static_cast<float>(projectileTexture.getSize().y) / 2.f) +1700;
+                    projPos.y = playerPos.y + (playerBounds.position.y / 2.f) - (static_cast<float>(projectileTexture.getSize().y) / 2.f) +50;
                     projectileTransform->setPosition(projPos);
                     std::cout << "Projectile créé à : (" << projPos.x << ", " << projPos.y << ")" << std::endl;
                 }
@@ -347,7 +347,7 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 
             auto projectileSprite = gameManager->addComponent<SpriteComponent>(projectileEntity);
             projectileSprite->setTexture(projectileTexture, true);
-            projectileSprite->setScale(0.01f, 0.01f);
+            projectileSprite->setScale(1.5f, 1.5f);
             projectileSprite->setPosition(projectileTransform->getPosition().x, projectileTransform->getPosition().y);
             std::cout << "SpriteComponent ajouté pour le projectile." << std::endl;
         }

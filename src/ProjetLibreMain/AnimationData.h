@@ -21,7 +21,7 @@ namespace AnimationData {
     }
 
     inline std::string getProjectileSprite() {
-        return "../../res/ProjetLibreMain/Test.png";
+        return "../../res/ProjetLibreMain/Projectile.png";
     }
 
     // Slime Idle Animation (12 frames)
