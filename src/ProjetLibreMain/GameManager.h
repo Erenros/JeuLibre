@@ -11,14 +11,13 @@
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
-#include "CollisionEvent.h"
-#include "CollisionSystem.h"
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include"ECS_Manager.h"
 #include "Stats.h"
 #include"Transform.h"
 #include "PlayerScript.h"
+#include "BasicProjectileScript.h"
 
 class GameManager
 {
@@ -39,8 +38,10 @@ private:
     TimerSystem mTimer;
     SpriteComponent SpComp;
     SpriteComponent Background;
+    
     CameraSystem* cameraSystem;
     sf::View gameView;
+    SpriteComponent Projectile;
 
     Entity* player;
     Entity* blueSlime;
@@ -49,6 +50,7 @@ private:
     sf::Texture slimeTexture;
     sf::Texture blackWizardTexture;
     sf::Texture backgroundTexrure;
+    sf::Texture projectileTexture;
 
     ColliderComponent* mCollider;
     ColliderComponent* mCollider2;
