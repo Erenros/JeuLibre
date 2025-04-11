@@ -6,7 +6,6 @@ ECS_Manager::ECS_Manager() : nextEntityId(0) {
 }
 
 ECS_Manager::~ECS_Manager() {
-    // 1. D'abord les scripts car ils peuvent d�pendre des composants
     for (auto& pair : entityScripts) {
         for (auto* script : pair.second) {
             if (script) {
@@ -18,7 +17,6 @@ ECS_Manager::~ECS_Manager() {
     }
     entityScripts.clear();
 
-    // 2. Les syst�mes ensuite car ils peuvent utiliser les composants
     for (auto* system : m_systems) {
         if (system) {
             delete system;
@@ -27,7 +25,6 @@ ECS_Manager::~ECS_Manager() {
     }
     m_systems.clear();
 
-    // 3. Les composants
     for (auto& entityComponent : entityComponents) {
         for (auto& component : entityComponent.second) {
             if (component.second) {
@@ -39,7 +36,6 @@ ECS_Manager::~ECS_Manager() {
     }
     entityComponents.clear();
 
-    // 4. Finalement les entit�s
     for (auto entity : entities) {
         if (entity) {
             delete entity;
@@ -48,7 +44,6 @@ ECS_Manager::~ECS_Manager() {
     }
     entities.clear();
 
-    // 5. Le syst�me d'�v�nements en dernier
     if (eventSystem) {
         delete eventSystem;
         eventSystem = nullptr;
@@ -76,7 +71,6 @@ bool ECS_Manager::destroyEntity(Entity* entity) {
     if (!entity) return false;
     int id = entity->getId();
 
-    // Supprimer les scripts liés à l'entité
     if (entityScripts.find(id) != entityScripts.end()) {
         for (auto* script : entityScripts[id]) {
             if (script) {
@@ -87,7 +81,6 @@ bool ECS_Manager::destroyEntity(Entity* entity) {
         entityScripts.erase(id);
     }
 
-    // Supprimer les composants liés à l'entité
     if (entityComponents.find(id) != entityComponents.end()) {
         for (auto& [type, comp] : entityComponents[id]) {
             if (comp) {
@@ -98,7 +91,6 @@ bool ECS_Manager::destroyEntity(Entity* entity) {
         entityComponents.erase(id);
     }
 
-    // Supprimer l'entité de la liste
     auto it = std::find(entities.begin(), entities.end(), entity);
     if (it != entities.end()) {
         delete* it;
@@ -109,7 +101,6 @@ bool ECS_Manager::destroyEntity(Entity* entity) {
 
 
 void ECS_Manager::update() {
-    // Mise à jour des scripts
     for (auto& pair : entityScripts) {
         for (auto* script : pair.second) {
             if (script) {
@@ -117,14 +108,12 @@ void ECS_Manager::update() {
             }
         }
     }
-    // Mise à jour des systèmes
     for (auto* system : m_systems) {
         if (system) {
             system->update();
         }
     }
 
-    // Phase de nettoyage : suppression des entités marquées
     std::vector<Entity*> entitiesToRemove;
     for (Entity* entity : entities) {
         auto* destroyComp = getComponent<DestroyComponent>(entity);

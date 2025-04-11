@@ -11,7 +11,6 @@ void StateMachineSystem::setTimer(TimerSystem* timer) {
 }
 
 void StateMachineSystem::start() {
-    // Initialisation du système
 }
 
 void StateMachineSystem::update() {
@@ -19,7 +18,6 @@ void StateMachineSystem::update() {
 
     float deltaTime = timer->DeltaTime();
 
-    // Mettre à jour toutes les machines à états
     for (auto* entity : ecsManager->getAllEntities()) {
         auto* stateMachineComponent = ecsManager->getComponent<StateMachineComponent>(entity);
         if (stateMachineComponent) {
@@ -29,7 +27,6 @@ void StateMachineSystem::update() {
 }
 
 void StateMachineSystem::handleEvent(const sf::Event& event) {
-    // Gérer les événements pour toutes les machines à états
     for (auto* entity : ecsManager->getAllEntities()) {
         auto* stateMachineComponent = ecsManager->getComponent<StateMachineComponent>(entity);
         if (stateMachineComponent) {

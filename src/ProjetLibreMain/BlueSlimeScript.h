@@ -39,7 +39,6 @@ public:
     void takeDamage(int damage);
     void die();
     
-    // Getters pour les statistiques
     int getCurrentHealth() const;
     int getMaxHealth() const;
     bool isAlive() const;

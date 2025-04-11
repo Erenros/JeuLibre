@@ -10,7 +10,7 @@ private:
     sf::Sprite sprite;
     std::shared_ptr<AnimationComponent> animation;
     sf::Texture defaultTexture;
-    sf::Texture currentTexture;  // Pour stocker la texture courante
+    sf::Texture currentTexture;
 
 public:
     SpriteComponent();

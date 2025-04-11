@@ -15,15 +15,12 @@ public:
     }
 
     virtual void start() override {
-        // Initialisation du système de sauvegarde
     }
 
     virtual void update() override {
-        // Mise à jour du système de sauvegarde
     }
 
     virtual void addEntity(Entity* entity) override {
-        // Ajout d'une entité au système de sauvegarde
     }
 };
 

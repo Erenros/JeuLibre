@@ -57,12 +57,11 @@ void GameManager::OnInit() {
 
 	// Initialiser la vue de la caméra avec un zoom arrière
 	gameView = window.getDefaultView();
-	gameView.zoom(0.9f); // Dézoomer pour voir plus de contenu
-	
+	gameView.zoom(0.9f);
 	cameraSystem = new CameraSystem(gameView, gameManager);
-	cameraSystem->setDeadzone(sf::Vector2f(100.f, 100.f)); // Augmenter la deadzone pour une vue plus stable
+	cameraSystem->setDeadzone(sf::Vector2f(100.f, 100.f));
 	cameraSystem->setLerpFactor(0.05f);
-	cameraSystem->setOffset(sf::Vector2f(0.f, 0.f)); // Ajuster l'offset pour une meilleure vue d'ensemble
+	cameraSystem->setOffset(sf::Vector2f(0.f, 0.f));
 
 	// Initialiser la musique de fond
     std::string musicFile = "../../res/ProjetLibreMain/RenovatioOfTheMind.mp3";
@@ -504,10 +503,8 @@ void GameManager::OnUpdate(const TimerSystem& gt) {
 				// Récupérer le script du joueur
 				auto playerScript = gameManager->getScript<PlayerScript>(player);
 				if (playerScript) {
-					// Ajouter de l'expérience pour tester le système de niveau
 					playerScript->gainExperience(50);
 
-					// Afficher les statistiques actuelles
 					std::cout << "Statistiques actuelles du joueur:" << std::endl;
 					std::cout << "Niveau: " << playerScript->getLevel() << std::endl;
 					std::cout << "Exp: " << playerScript->getExperience() << "/" << playerScript->getExperienceToNextLevel() << std::endl;
@@ -710,9 +707,6 @@ Entity* GameManager::CreatePlayer(ECS_Manager* ecsManager)
 	playerCollider->setPosition(initialPosX, initialPosY);
 	playerCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY},{colliderWidth, colliderHeight}));
 
-	/*std::cout << "Player collider initialized - Size: " << colliderWidth << "x" << colliderHeight 
-			  << ", Position: (" << initialPosX << ", " << initialPosY << ")" << std::endl;*/
-
 	PlayerScript* ps = ecsManager->addScript<PlayerScript>(player);
 
 	std::cout << "Player created successfully" << std::endl;
@@ -772,9 +766,6 @@ Entity* GameManager::CreatePlayerPlatform(ECS_Manager* ecsManager)
 	platformCollider->setPosition(initialPosX, initialPosY);
 	platformCollider->setSize(platformWidth, platformHeight);
 	platformCollider->setBoundingBox(sf::FloatRect({initialPosX, initialPosY}, {platformWidth, platformHeight}));
-
-	//std::cout << "Platform Collider initialized at: " << initialPosX << ", " << initialPosY << std::endl;
-	//std::cout << "Platform size: " << platformWidth << " x " << platformHeight << std::endl;
 
 	return playerPlatform;
 }

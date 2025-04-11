@@ -23,15 +23,12 @@ public:
     }
 
     virtual void start() override {
-        // Initialisation du système de dialogue
     }
 
     virtual void update() override {
-        // Mise à jour du système de dialogue
     }
 
     virtual void addEntity(Entity* entity) override {
-        // Ajout d'une entité au système de dialogue
     }
 
     void render(sf::RenderWindow& window) {

@@ -5,7 +5,6 @@
 SpriteComponent::SpriteComponent()
     : Component(), animation(nullptr), defaultTexture(), sprite(defaultTexture)
 {
-    // Creer une texture par defaut de 1x1 pixel blanc
     sf::Image image({ 1, 1 }, sf::Color::White);
     defaultTexture.loadFromImage(image);
     sprite.setTexture(defaultTexture);
@@ -22,9 +21,7 @@ std::string SpriteComponent::GetComponentName() const {
 }
 
 void SpriteComponent::setTexture(const sf::Texture& texture, bool mustChangeRect) {
-    // Copier la texture dans notre texture stockee
     currentTexture = texture;
-    // Utiliser notre copie de la texture pour le sprite
     sprite.setTexture(currentTexture, mustChangeRect);
     std::cout << "Texture appliquee au sprite (taille: " << currentTexture.getSize().x 
               << "x" << currentTexture.getSize().y << ")" << std::endl;

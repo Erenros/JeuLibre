@@ -15,10 +15,8 @@ public:
 
     virtual std::string GetComponentName() const override;
 
-    // Initialiser la machine à états
     void initialize(Entity* entity, ECS_Manager* ecsManager, const std::string& initialStateName = "");
 
-    // Ajouter un état à la machine (template à définir ici)
     template<typename T>
     void addState(const std::string& stateName) {
         if (stateMachine) {
@@ -26,27 +24,15 @@ public:
         }
     }
 
-    // Définir l'état initial
     void setInitialState(const std::string& stateName);
 
-    // Initialiser la machine à états (démarrage)
     void start();
-
-    // Mettre à jour l'état actuel
     void update(float deltaTime);
-
-    // Gérer les événements
     void handleEvent(const sf::Event& event);
-
-    // Changer d'état
     void changeState(const std::string& stateName);
 
-    // Obtenir l'état actuel
     std::shared_ptr<State> getCurrentState() const;
-
-    // Obtenir le nom de l'état actuel
     std::string getCurrentStateName() const;
 
-    // Obtenir la machine à états
     StateMachine* getStateMachine() const;
 };

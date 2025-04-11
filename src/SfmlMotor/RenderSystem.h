@@ -19,15 +19,12 @@ public:
     }
 
     virtual void start() override {
-        // Initialisation du système de rendu
     }
 
     virtual void update() override {
-        // Mise à jour du système de rendu
     }
 
     virtual void addEntity(Entity* entity) override {
-        // Ajout d'une entité au système de rendu
     }
 };
 

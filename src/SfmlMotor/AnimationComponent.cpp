@@ -10,7 +10,6 @@ AnimationComponent::AnimationComponent(const std::vector<sf::IntRect>& frames, f
 }
 
 AnimationComponent::~AnimationComponent() {
-    // Suppression du message de destruction
 }
 
 void AnimationComponent::update(float deltaTime) {
@@ -19,7 +18,6 @@ void AnimationComponent::update(float deltaTime) {
         int oldFrame = currentFrameIndex;
         currentFrameIndex = (currentFrameIndex + 1) % frames.size();
         elapsedTime = 0.0f;
-        // std::cout << "Animation " << instanceId << " : frame " << oldFrame << " -> " << currentFrameIndex << std::endl;
     }
 }
 
@@ -35,8 +33,6 @@ void AnimationComponent::reset() {
 void AnimationComponent::setFrames(const std::vector<sf::IntRect>& frames) {
     this->frames = frames;
     currentFrameIndex = 0;
-    // Suppression du log
-    // std::cout << "Animation " << instanceId << " : frames mises a jour avec " << frames.size() << " nouvelles frames" << std::endl;
 }
 
 void AnimationComponent::setCurrentAnimationIndex(int index) {

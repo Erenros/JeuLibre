@@ -6,8 +6,6 @@
 #include <memory>
 #include <SFML/Window/Event.hpp>
 
-// Avant de déclarer la classe, n'oubliez pas de déclarer les classes Entity et ECS_Manager
-// si elles ne sont pas déjà incluses ailleurs.
 class Entity;
 class ECS_Manager;
 

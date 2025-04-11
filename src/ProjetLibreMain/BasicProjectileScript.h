@@ -17,6 +17,6 @@ public:
     void update(float deltaTime) override;
 
 protected:
-    float mElapsedTime = 0.f;      // Temps écoulé depuis la création
+    float mElapsedTime = 0.f;
     const float mLifeTime = 12.f;
 };

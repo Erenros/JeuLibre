@@ -18,10 +18,8 @@ public:
     Stats();
     virtual ~Stats() = default;
 
-    // Méthode pure, à implémenter dans les classes dérivées
     virtual void takeDamage(int damage) = 0;
 
-    // Getters pour les statistiques
     int getLevel() const;
     int getExperience() const;
     int getExperienceToNextLevel() const;
@@ -30,12 +28,10 @@ public:
     int getAttack() const;
     int getDefense() const;
 
-    // Méthodes de gestion de l'expérience et du niveau
     void addExperience(int exp);
     void checkLevelUp();
     void levelUp();
     int calculateNextLevelExperience() const;
 
-    // Surcharge de la méthode de Component
     virtual std::string GetComponentName() const override;
 };

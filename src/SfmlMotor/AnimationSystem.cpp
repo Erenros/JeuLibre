@@ -25,7 +25,6 @@ void AnimationSystem::start() {
 }
 
 void AnimationSystem::addEntity(Entity* entity) {
-    // No-op: entities are accessed directly via ECS_Manager
 }
 
 void AnimationSystem::update() {

@@ -18,7 +18,6 @@ void TimerSystem::update() {
 }
 
 void TimerSystem::addEntity(Entity* entity) {
-	// TimerSystem ne gère pas d'entités
 }
 
 float TimerSystem::TotalTime() const {
@@ -86,7 +85,4 @@ void TimerSystem::Tick() {
 
 	static int frameCount = 0;
 	frameCount++;
-	//if (frameCount % 60 == 0) {
-	//	std::cout << "TimerSystem: deltaTime = " << mDeltaTime << std::endl;
-	//}
 }

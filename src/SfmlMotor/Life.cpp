@@ -3,7 +3,6 @@
 #include <algorithm>
 
 Life::Life(int value) : value(value) {
-    // Initialiser les statistiques de base
     maxHealth = value;
     currentHealth = value;
 }
@@ -19,15 +18,14 @@ int Life::GetValue() const {
 }
 
 void Life::takeDamage(int damage) {
-    // Appliquer la défense pour réduire les dégâts
     int actualDamage = std::max(1, damage - defense);
     currentHealth = std::max(0, currentHealth - actualDamage);
-    value = currentHealth; // Mettre à jour la valeur pour la compatibilité
+    value = currentHealth;
 }
 
 void Life::heal(int amount) {
     currentHealth = std::min(maxHealth, currentHealth + amount);
-    value = currentHealth; // Mettre à jour la valeur pour la compatibilité
+    value = currentHealth;
 }
 
 std::string Life::GetComponentName() const {

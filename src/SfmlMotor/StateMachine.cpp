@@ -26,7 +26,6 @@ void StateMachine::initialize() {
 void StateMachine::update(float deltaTime) {
     if (currentState) {
         currentState->update(deltaTime);
-        // Vérifier les transitions possibles
         for (const auto& pair : states) {
             if (pair.first != currentState->getName() &&
                 currentState->shouldTransitionTo(pair.first)) {
