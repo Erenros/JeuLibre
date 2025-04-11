@@ -1,6 +1,7 @@
 #pragma once
 #include "Script.h"
 #include "Projectile.h"
+#include "Life.h"
 #include <iostream>
 
 class BasicProjectileScript : public Script, public Projectile {

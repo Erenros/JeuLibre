@@ -167,11 +167,14 @@ void BlueSlimeScript::takeDamage(int damage) {
 void BlueSlimeScript::die() {
     isDead = true;
     if (animationComponent) {
-        // Utiliser la méthode appropriée pour changer l'animation
-        // Par exemple, si l'animation est gérée par un index
-        animationComponent->setCurrentAnimationIndex(0); // Animation de mort
+        animationComponent->setCurrentAnimationIndex(0);
     }
-    // Désactiver les collisions et autres composants si nécessaire
+    auto* destroyComp = ecsManager->getComponent<DestroyComponent>(attachedEntity);
+    if (!destroyComp) {
+        destroyComp = ecsManager->addComponent<DestroyComponent>(attachedEntity);
+    }
+
+    destroyComp->markForDestruction();
 }
 
 int BlueSlimeScript::getCurrentHealth() const {
