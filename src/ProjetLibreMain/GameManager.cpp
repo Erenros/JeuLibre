@@ -93,20 +93,14 @@ void GameManager::OnInit() {
 
     std::cout << "Application de la texture du Background..." << std::endl;
     Background.setTexture(backgroundTexrure, true);
-    Background.setPosition(0.f, 0.f);
+    Background.setPosition(-500.f, -280.f);
+	Background.setScale(1.6f, 1.6f);
     std::cout << "Position Background: " << Background.getSprite().getPosition().x << ", " << Background.getSprite().getPosition().y << std::endl;
 
     std::cout << "Application de la texture du Projectile..." << std::endl;
     Projectile.setTexture(projectileTexture, true);
 	Projectile.setPosition(0.f, 200.f);
 	std::cout << "Position Projectile: " << Projectile.getSprite().getPosition().x << ", " << Projectile.getSprite().getPosition().y << std::endl;
-        
-    sf::Vector2u windowSize = window.getSize();
-    sf::Vector2u textureSize = backgroundTexrure.getSize();
-    Background.setScale(
-        static_cast<float>(windowSize.x) / textureSize.x,
-        static_cast<float>(windowSize.y) / textureSize.y
-    );
 
     std::cout << "Application de la texture du HomingCard..." << std::endl;
     HomingCard.setTexture(homingCardTexture, true);

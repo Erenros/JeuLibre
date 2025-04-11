@@ -17,7 +17,7 @@ namespace AnimationData {
     }
 
     inline std::string getBackgroundSprite() {
-        return "../../res/ProjetLibreMain/Background.png";
+        return "../../res/ProjetLibreMain/BackgroundMid.png";
     }
 
     inline std::string getProjectileSprite() {
