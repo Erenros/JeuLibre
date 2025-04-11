@@ -40,6 +40,7 @@ GameManager::~GameManager() {
 	delete interfaceSystem;
 	delete cameraSystem;
 	delete levelSystem;
+    delete backgroundMusic;
 
 	mCollider = nullptr;
 	mCollider2 = nullptr;
@@ -62,6 +63,12 @@ void GameManager::OnInit() {
 	cameraSystem->setDeadzone(sf::Vector2f(100.f, 100.f)); // Augmenter la deadzone pour une vue plus stable
 	cameraSystem->setLerpFactor(0.05f);
 	cameraSystem->setOffset(sf::Vector2f(0.f, 0.f)); // Ajuster l'offset pour une meilleure vue d'ensemble
+
+	// Initialiser la musique de fond
+    std::string musicFile = "../../res/ProjetLibreMain/RenovatioOfTheMind.mp3";
+    backgroundMusic = new MusicComponent(musicFile);
+    backgroundMusic->setLoop(true);
+    backgroundMusic->play();
 
 	// Charger la police pour les textes
 	if (!mFont.openFromFile("../../res/SfmlMotor/Arial.ttf")) {
@@ -245,6 +252,7 @@ void GameManager::Run() {
 }
 
 void GameManager::OnUpdate(const TimerSystem& gt) {
+    
     static int frameCount = 0;
     frameCount++;
 

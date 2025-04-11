@@ -10,6 +10,7 @@
 #include "LevelSystem.h"
 #include "HomingProjectileScript.h"
 #include "Skill.h"
+#include "MusicComponent.h"
 
 #include "SpriteComponent.h"
 #include "ColliderComponent.h"
@@ -55,6 +56,10 @@ private:
     sf::Texture backgroundTexrure;
     sf::Texture projectileTexture;
     sf::Texture homingCardTexture;
+
+    MusicComponent* backgroundMusic;
+    float m_musicDelayTimer = 0.f;
+    bool m_musicStarted = false;
 
     Skill* homingSkill = nullptr;
 
